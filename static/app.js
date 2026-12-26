@@ -54,13 +54,18 @@ const renderers={
    ${d.wifi?card("Segnale Wi-Fi",d.wifi.signal_dbm+" dBm",esc(d.wifi.interface)):""}
   </div>
   ${footer("rete",m)}`;},
- lan(m){const d=m.data;
-  const rows=d.devices.slice(0,14).map(x=>`<tr><td>${esc(x.ip)}</td><td>${esc(x.name||"—")}${x.role?` <span class="note">(${esc(x.role)})</span>`:""}</td><td>${esc(x.mac||"—")}</td></tr>`).join("");
-  const more=d.devices.length>14?`<p class="sub">…e altri ${d.devices.length-14} dispositivi</p>`:"";
+ lan(m){const d=m.data,devs=d.devices;
+  const half=Math.ceil(devs.length/2);
+  const col=list=>list.map(x=>`<div class="lan-row"><span class="lan-ip">${esc(x.ip)}</span><span class="lan-name">${esc(x.name||"—")}${x.role?` <em>(${esc(x.role)})</em>`:""}</span><span class="lan-mac">${esc(x.mac||"")}</span></div>`).join("");
+  const rows=Math.max(half,1);
+  const fs=Math.max(11,Math.min(26,Math.floor((window.innerHeight*0.62)/rows/1.5)));
   return `<div class="kicker">Rete di casa · ${esc(d.subnet||"")}</div>
-  <h1 class="view cam-title">${d.devices.length} dispositivi attivi</h1>
-  <table class="lan"><tr><th>Indirizzo IP</th><th>Nome</th><th>MAC</th></tr>${rows}</table>${more}
-  <p class="sub">Scansione attiva del Raspberry: chi non risponde né a ping né ad ARP può non comparire.</p>
+  <h1 class="view cam-title">${devs.length} dispositivi attivi</h1>
+  <div class="lan-cols" style="font-size:${fs}px">
+    <div class="lan-col">${col(devs.slice(0,half))}</div>
+    <div class="lan-col">${col(devs.slice(half))}</div>
+  </div>
+  <p class="sub">Scansione ogni 10 minuti. Chi non risponde né a ping né ad ARP può non comparire.</p>
   ${footer("lan",m)}`;},
  pihole(m){const d=m.data;
   if(!d.configured)return `<div class="kicker">Pi-hole</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza host e password applicativa sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("pihole",m)}`;

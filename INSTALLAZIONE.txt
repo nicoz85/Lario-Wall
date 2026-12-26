@@ -132,6 +132,7 @@ Da lì, con salvataggio immediato sul Raspberry:
   aggiuntivo): elenco dispositivi attivi con indirizzo IP, nome se il
   router lo fornisce e MAC; router e Raspberry sono etichettati.
   Chi non risponde ne' a ping ne' ad ARP puo' non comparire.
+  La scansione si ripete ogni 10 minuti, non piu' spesso.
 - Webcam del lago: sezione apposita per selezionare le singole webcam
   Valtline (Como da Brunate, Sala Comacina, Lenno, Tremezzo, Varenna,
   Bellano, Colico, Domaso). Solo scatti aggiornati ogni pochi minuti

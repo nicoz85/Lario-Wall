@@ -126,7 +126,7 @@ def module_state(cfg):
             "updated_at":now.isoformat(),"stale":False,"error":None,"source":SOURCES["sole_luna"]}
     add("terremoti",900,lambda:sources.earthquakes(cfg))
     add("rete",120,lambda:network.measure(cfg))
-    add("lan",300,network.scan_lan)
+    add("lan",600,network.scan_lan)
     add("pihole",300,lambda:sources.pihole(cfg))
     add("traffico",600,lambda:sources.traffic(cfg))
     if mods.get("webcam"):

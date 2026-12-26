@@ -80,3 +80,12 @@ table.lan{font-size:clamp(15px,3vmin,30px)}
 table.lan td,table.lan th{padding:.16em .5em .16em 0}
 
 #config input[type=range]{width:220px;max-width:44vw;vertical-align:middle}
+
+.lan-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 4vw;flex:1;min-height:0;align-content:start}
+.lan-col{min-width:0}
+.lan-row{display:grid;grid-template-columns:auto 1fr;gap:.1em .7em;padding:.28em 0;border-bottom:1px solid var(--line);line-height:1.25}
+.lan-ip{font-weight:700;white-space:nowrap}
+.lan-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lan-name em{font-style:normal;opacity:.65;font-size:.85em}
+.lan-mac{grid-column:2;font-size:.78em;opacity:.6;letter-spacing:.04em}
+@media (max-aspect-ratio:1/1){.lan-cols{grid-template-columns:1fr 1fr}}
