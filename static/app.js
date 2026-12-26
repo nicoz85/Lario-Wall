@@ -57,8 +57,8 @@ const renderers={
  lan(m){const d=m.data,devs=d.devices;
   const chips=devs.map(x=>{
     const last=x.ip.split(".").pop();
-    const label=x.role==="router"?"router":x.role?"Raspberry":"."+last;
-    const cls=x.role?"lan-chip lan-chip-key":"lan-chip";
+    const label="."+last;
+    const cls="lan-chip";
     return `<span class="${cls}" title="${esc(x.ip)}">${label}</span>`;}).join("");
   const fs=devs.length<=12?30:devs.length<=24?24:devs.length<=40?19:15;
   return `<div class="kicker">Rete di casa</div>
@@ -68,8 +68,6 @@ const renderers={
       <div class="lan-count-label">dispositivi attivi</div>
       <div class="lan-facts">
         <div><span>Rete</span><strong>${esc(d.subnet||"—")}</strong></div>
-        <div><span>Router</span><strong>${esc(d.gateway||"—")}</strong></div>
-        <div><span>Raspberry</span><strong>${esc(d.me||"—")}</strong></div>
         <div><span>Scansione</span><strong>ogni 10 minuti</strong></div>
       </div>
     </div>
