@@ -102,3 +102,7 @@ pochi minuti nelle ore di luce: niente video, poca banda. Nella
 configurazione si selezionano le singole webcam (Como da Brunate, Sala
 Comacina, Lenno, Tremezzo, Varenna, Bellano, Colico, Domaso); ognuna
 selezionata entra in rotazione con la sua vista, nome e fonte.
+
+La pagina **LAN** elenca i dispositivi attivi sulla rete di casa
+(scansione attiva del Raspberry: ping parallelo + ARP, IP, nome, MAC).
+I collegamenti a tutte le webcam sono in `WEBCAM.txt`.

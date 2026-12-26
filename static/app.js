@@ -45,7 +45,7 @@ const renderers={
   return `<div class="kicker">Terremoti INGV</div><h1 class="view">Vicino a Como</h1>${body}${footer("terremoti",m)}`;},
  rete(m){const d=m.data,pg=d.ping_gateway,pi=d.ping_internet,h=d.health||{};
   const card=(label,value,note)=>`<div class="card"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`;
-  return `<div class="kicker">Casa e rete · misure del Raspberry</div><h1 class="view">${d.devices.length} dispositivi visti</h1>
+  return `<div class="kicker">Casa e rete · misure del Raspberry</div><h1 class="view">Rete di casa</h1>
   <div class="grid">
    ${card("Latenza router",pg&&pg.avg_ms!==null?pg.avg_ms+" ms":"—",pg?`persi ${pg.loss_percent}% · jitter ${pg.jitter_ms??"—"} ms`:"gateway non trovato")}
    ${card("Latenza internet",pi&&pi.avg_ms!==null?pi.avg_ms+" ms":"—",pi?`persi ${pi.loss_percent}% · jitter ${pi.jitter_ms??"—"} ms`:"non raggiungibile")}
@@ -53,7 +53,15 @@ const renderers={
    ${card("Raspberry",h.temp_c!==undefined?h.temp_c+"°C":"—",`carico ${h.load_1m??"—"} · acceso da ${h.uptime_hours??"—"} ore · disco libero ${h.disk_free_gb??"—"} GB`)}
    ${d.wifi?card("Segnale Wi-Fi",d.wifi.signal_dbm+" dBm",esc(d.wifi.interface)):""}
   </div>
-  <p class="sub">${d.devices.slice(0,10).map(x=>esc(x.name||x.ip)).join(" · ")}</p>${footer("rete",m)}`;},
+  ${footer("rete",m)}`;},
+ lan(m){const d=m.data;
+  const rows=d.devices.slice(0,14).map(x=>`<tr><td>${esc(x.ip)}</td><td>${esc(x.name||"—")}${x.role?` <span class="note">(${esc(x.role)})</span>`:""}</td><td>${esc(x.mac||"—")}</td></tr>`).join("");
+  const more=d.devices.length>14?`<p class="sub">…e altri ${d.devices.length-14} dispositivi</p>`:"";
+  return `<div class="kicker">Rete di casa · ${esc(d.subnet||"")}</div>
+  <h1 class="view cam-title">${d.devices.length} dispositivi attivi</h1>
+  <table class="lan"><tr><th>Indirizzo IP</th><th>Nome</th><th>MAC</th></tr>${rows}</table>${more}
+  <p class="sub">Scansione attiva del Raspberry: chi non risponde né a ping né ad ARP può non comparire.</p>
+  ${footer("lan",m)}`;},
  pihole(m){const d=m.data;
   if(!d.configured)return `<div class="kicker">Pi-hole</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza host e password applicativa sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("pihole",m)}`;
   const s=d.summary||{};
@@ -62,7 +70,7 @@ const renderers={
   if(!d.configured)return `<div class="kicker">Traffico TomTom</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza chiave sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("traffico",m)}`;
   return `<div class="kicker">Traffico TomTom · Cerro Maggiore → Como</div><div class="big">${d.minutes} min</div><p class="sub">${d.km} km · ritardo traffico ${d.delay_minutes} min</p>${footer("traffico",m)}`;}
 };
-const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e luna",terremoti:"Terremoti",rete:"Rete",pihole:"Pi-hole",traffico:"Traffico"};
+const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e luna",terremoti:"Terremoti",rete:"Rete",lan:"LAN",pihole:"Pi-hole",traffico:"Traffico"};
 function webcamView(m){
   const bust=Math.floor(Date.now()/120000);
   return `<div class="kicker">Webcam del lago · scatto aggiornato ogni pochi minuti</div>

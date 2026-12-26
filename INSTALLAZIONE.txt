@@ -125,6 +125,11 @@ Da lì, con salvataggio immediato sul Raspberry:
   e ora di riaccensione. In standby lo schermo è nero con l'orologio
   tenue; mouse o un tasto lo risvegliano per 5 minuti.
 - Magnitudo minima dei terremoti mostrati.
+- Pagina LAN: scansione attiva della rete di casa dal Raspberry
+  (ping parallelo sulla sottorete piu' tabella ARP, nessun pacchetto
+  aggiuntivo): elenco dispositivi attivi con indirizzo IP, nome se il
+  router lo fornisce e MAC; router e Raspberry sono etichettati.
+  Chi non risponde ne' a ping ne' ad ARP puo' non comparire.
 - Webcam del lago: sezione apposita per selezionare le singole webcam
   Valtline (Como da Brunate, Sala Comacina, Lenno, Tremezzo, Varenna,
   Bellano, Colico, Domaso). Solo scatti aggiornati ogni pochi minuti

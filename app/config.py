@@ -9,6 +9,7 @@ MODULES={
  "sole_luna":{"label":"Sole, luna e festività","default":True},
  "terremoti":{"label":"Terremoti INGV sopra soglia","default":True},
  "rete":{"label":"Casa e rete (misure del Raspberry)","default":True},
+ "lan":{"label":"Dispositivi sulla rete di casa (LAN)","default":True},
  "pihole":{"label":"Pi-hole (spento per ora)","default":False},
  "traffico":{"label":"Traffico TomTom (spento per ora)","default":False},
  "webcam":{"label":"Webcam del lago (scatti, non video)","default":True},

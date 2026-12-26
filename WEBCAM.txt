@@ -1,0 +1,52 @@
+WEBCAM DEL LAGO DI COMO - COLLEGAMENTI
+======================================
+Scatti Valtline Webcam, aggiornati ogni pochi minuti nelle ore di luce.
+Niente video: ogni collegamento "scatto" e' una singola immagine JPEG/WebP,
+leggera da scaricare anche su Raspberry Pi.
+
+Per ogni webcam trovi:
+- Pagina: la pagina web con scatto, meteo e descrizione.
+- Scatto: l'indirizzo diretto dell'ultima immagine (si aggiorna da solo
+  lato server; ricarica per vedere lo scatto nuovo).
+
+1. COMO DA BRUNATE (primo bacino, Cernobbio, Monte Bisbino)
+   Pagina: https://webcam.valtline.it/webcam-como
+   Scatto: https://webcam.valtline.it/api/webcam/como/latest
+
+2. SALA COMACINA (Isola Comacina, promontorio del Balbianello)
+   Pagina: https://webcam.valtline.it/webcam-sala-comacina
+   Scatto: https://webcam.valtline.it/api/webcam/sala-comacina/latest
+
+3. LENNO (lago verso Bellagio, Grigne sullo sfondo)
+   Pagina: https://webcam.valtline.it/en/webcam-lenno
+   Scatto: https://webcam.valtline.it/api/webcam/lenno/latest
+
+4. TREMEZZO (Bellagio di fronte, Grigne)
+   Pagina: https://webcam.valtline.it/en/webcam-tremezzo
+   Scatto: https://webcam.valtline.it/api/webcam/tremezzo/latest
+
+5. VARENNA (centro lago e promontorio di Bellagio da sopra Vezio)
+   Pagina: https://webcam.valtline.it/en/webcam-varenna
+   Scatto: https://webcam.valtline.it/api/webcam/varenna/latest
+
+6. BELLANO (lungolago, Menaggio di fronte, tramonti)
+   Pagina: https://webcam.valtline.it/en/webcam-bellano
+   Scatto: https://webcam.valtline.it/api/webcam/bellano/latest
+
+7. COLICO (alto lago dal porto, vento e Breva)
+   Pagina: https://webcam.valtline.it/webcam-colico
+   Scatto: https://webcam.valtline.it/api/webcam/colico/latest
+
+8. DOMASO (alto lago)
+   Pagina: https://webcam.valtline.it/en/webcam-lago-di-como
+   Scatto: https://webcam.valtline.it/api/webcam/domaso/latest
+
+INDICE DI TUTTE LE WEBCAM DEL LAGO
+   https://webcam.valtline.it/webcam-lago-di-como
+
+NOTE
+- Fonte: Valtline Webcam (webcam.valtline.it). In Lario-Wall la fonte
+  e' sempre dichiarata sotto ogni scatto.
+- Di notte gli scatti possono fermarsi all'ultima luce: l'orario dello
+  scatto e' indicato sulla pagina della webcam.
+- Verificate una per una il 26 dicembre 2026: tutte rispondono.

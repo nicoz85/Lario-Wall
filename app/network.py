@@ -83,3 +83,39 @@ def measure(cfg):
             "ping_internet":ping(cfg["network"].get("internet_host","1.1.1.1")),
             "dns_ms":dns_time(),"devices":devices(),"wifi":wifi(),
             "interfaces":interface_traffic(),"health":health()}
+
+def local_ip():
+    try:
+        s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
+        s.connect(("1.1.1.1",80)); ip=s.getsockname()[0]; s.close(); return ip
+    except Exception: return None
+def scan_lan():
+    """Active scan of the local /24: parallel ping sweep, then ARP table.
+    No extra packages needed. Devices that ignore ping but answer ARP
+    still appear. Names come from reverse DNS when the router provides it."""
+    import concurrent.futures
+    me=local_ip(); gw=gateway()
+    if not me: return {"subnet":None,"devices":[],"me":None,"gateway":gw}
+    base=".".join(me.split(".")[:3]); subnet=base+".0/24"
+    def probe(i):
+        ip="%s.%d"%(base,i)
+        try:
+            r=subprocess.run(["ping","-c","1","-W","1",ip],capture_output=True,timeout=3)
+            return ip if r.returncode==0 else None
+        except Exception: return None
+    alive=set()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=64) as ex:
+        for ip in ex.map(probe,range(1,255)):
+            if ip: alive.add(ip)
+    found={d["ip"]:d for d in devices()}
+    for ip in alive: found.setdefault(ip,{"ip":ip,"mac":"","interface":""})
+    result=[]
+    for ip in sorted(found,key=lambda x:[int(i) for i in x.split(".")]):
+        d=found[ip]; name=d.get("name","")
+        if not name:
+            try: name=socket.gethostbyaddr(ip)[0]
+            except Exception: name=""
+        role="questo Raspberry" if ip==me else "router" if ip==gw else ""
+        result.append({"ip":ip,"mac":d.get("mac",""),"name":name,"role":role,
+                       "responds":ip in alive})
+    return {"subnet":subnet,"devices":result,"me":me,"gateway":gw}

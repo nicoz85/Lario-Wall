@@ -9,7 +9,7 @@ SOURCES={"meteo":"Open-Meteo (modelli meteo europei)","aria":"Open-Meteo / CAMS 
 "lago":"ARPA Lombardia, open data Regione Lombardia","fine_settimana":"Open-Meteo",
 "sole_luna":"Calcolo locale sul Raspberry","terremoti":"INGV, servizio ufficiale FDSN",
 "rete":"Misure del Raspberry in casa","pihole":"Pi-hole locale","traffico":"TomTom Traffic",
-"webcam":"Valtline Webcam (scatti)"}
+"webcam":"Valtline Webcam (scatti)","lan":"Scansione attiva del Raspberry sulla rete di casa"}
 def _git(*args,timeout=15):
     return subprocess.run(["git","-C",ROOT,*args],capture_output=True,text=True,timeout=timeout)
 def version():
@@ -58,6 +58,9 @@ def check_source(name,cfg):
             if pi and pi.get("avg_ms") is not None:
                 return True,"Rete funziona: internet %s ms, DNS %s ms, %d dispositivi visti."%(pi["avg_ms"],d["dns_ms"],len(d["devices"]))
             return False,"Internet non raggiungibile dal Raspberry in questo momento."
+        if name=="lan":
+            d=network.scan_lan()
+            return True,"LAN funziona: %d dispositivi attivi su %s."%(len(d["devices"]),d["subnet"])
         if name=="webcam":
             selected=[k for k,v in cfg.get("webcams",{}).items() if v]
             if not selected: return False,"Nessuna webcam selezionata nelle impostazioni."
@@ -123,6 +126,7 @@ def module_state(cfg):
             "updated_at":now.isoformat(),"stale":False,"error":None,"source":SOURCES["sole_luna"]}
     add("terremoti",900,lambda:sources.earthquakes(cfg))
     add("rete",120,lambda:network.measure(cfg))
+    add("lan",300,network.scan_lan)
     add("pihole",300,lambda:sources.pihole(cfg))
     add("traffico",600,lambda:sources.traffic(cfg))
     if mods.get("webcam"):

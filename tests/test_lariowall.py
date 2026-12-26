@@ -119,3 +119,13 @@ class WebcamTests(unittest.TestCase):
         out=server.module_state(cfg)
         self.assertEqual(sorted(out),["webcam_como","webcam_sala-comacina","webcam_tremezzo"])
         self.assertIn("/api/webcam/como/latest",out["webcam_como"]["data"]["image_url"])
+
+class LanTests(unittest.TestCase):
+    def test_lan_module_default_on(self):
+        self.assertTrue(DEFAULTS["modules"]["lan"])
+    def test_scan_lan_shape(self):
+        from app import network
+        d=network.scan_lan()
+        self.assertIn("devices",d);self.assertIn("subnet",d)
+        for dev in d["devices"]:
+            self.assertIn("ip",dev);self.assertIn("mac",dev);self.assertIn("name",dev)
