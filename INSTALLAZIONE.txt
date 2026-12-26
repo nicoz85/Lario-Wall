@@ -68,7 +68,14 @@ Il repository è pubblico: non servono password né chiavi per scaricarlo.
 
 4. INSTALLARE
 -------------
-  ./scripts/install.sh
+  bash scripts/install.sh
+
+Si usa "bash" davanti di proposito: la pubblicazione su GitHub non
+conserva il permesso di esecuzione degli script, quindi lanciarli con
+./scripts/install.sh puo' dare "Permission denied". Con bash davanti
+funziona sempre, anche senza permesso di esecuzione. Lo script poi
+rende eseguibili gli script e imposta git in modo che i cambi di solo
+permesso non blocchino gli aggiornamenti futuri.
 
 Lo script:
 - crea config.json dai valori di default, se non esiste già (permessi 600);
@@ -150,7 +157,7 @@ Dal collegamento "Aggiorna Lario-Wall" sul desktop, oppure:
 
   cd
   cd Lario-Wall
-  ./scripts/update.sh
+  bash scripts/update.sh
 
 Scarica l'ultima versione da GitHub e riavvia il servizio.
 config.json e la cartella data/ restano intatti: sono esclusi da Git.
@@ -160,6 +167,19 @@ versione in fondo alla pagina di configurazione.
 
 9. PROBLEMI COMUNI
 ------------------
+"Permission denied" lanciando uno script:
+  Succede se lanci ./scripts/install.sh o ./scripts/update.sh: la
+  pubblicazione su GitHub non conserva il permesso di esecuzione.
+  Non serve sudo e non e' un problema del Raspberry. Usa sempre la
+  forma con bash davanti, che funziona anche senza permesso:
+    bash scripts/install.sh
+    bash scripts/update.sh
+  In alternativa puoi rendere eseguibili gli script una volta sola con:
+    chmod +x scripts/*.sh
+  ma la forma con bash resta quella consigliata in queste istruzioni.
+  Collegamenti desktop e servizio non dipendono dal permesso: chiamano
+  bash o python3 in modo esplicito.
+
 Schermo nero o desktop invece della dashboard:
   Controlla il servizio con: systemctl --user status lariowall
   Se è fermo: systemctl --user restart lariowall

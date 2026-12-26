@@ -74,7 +74,10 @@ proposito: niente PIN da gestire e nessuna superficie esposta.
 Vedi **INSTALLAZIONE.txt**: requisiti, installazione di base (aggiornamento del
 sistema, git, Python, Chromium), primo avvio, configurazione, attivazione
 futura di Pi-hole e TomTom, aggiornamento che preserva configurazione e dati,
-controllo di salute e risoluzione dei problemi.
+controllo di salute e risoluzione dei problemi. Gli script si lanciano con
+`bash scripts/install.sh` (e `bash scripts/update.sh`): la pubblicazione su
+GitHub non conserva il permesso di esecuzione, e la forma con `bash` davanti
+funziona sempre.
 
 ## Privacy
 
