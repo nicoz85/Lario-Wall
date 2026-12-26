@@ -105,4 +105,4 @@ selezionata entra in rotazione con la sua vista, nome e fonte.
 
 La pagina **LAN** elenca i dispositivi attivi sulla rete di casa
 (scansione attiva del Raspberry: ping parallelo + ARP, IP, nome, MAC).
-I collegamenti a tutte le webcam sono in `WEBCAM.txt`.
+I collegamenti a tutte le webcam sono in `WEBCAM.txt`; tutti i servizi esterni usati, con guida all'integrazione in altri siti, sono in `COLLEGAMENTI-ESTERNI.txt`.

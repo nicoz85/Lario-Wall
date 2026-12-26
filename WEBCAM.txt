@@ -1,4 +1,6 @@
 WEBCAM DEL LAGO DI COMO - COLLEGAMENTI
+(Tutti i collegamenti esterni dei progetti, con guida all'integrazione,
+sono in COLLEGAMENTI-ESTERNI.txt)
 ======================================
 Scatti Valtline Webcam, aggiornati ogni pochi minuti nelle ore di luce.
 Niente video: ogni collegamento "scatto" e' una singola immagine JPEG/WebP,

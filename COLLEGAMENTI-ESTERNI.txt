@@ -1,0 +1,253 @@
+COLLEGAMENTI ESTERNI USATI NEI PROGETTI - GUIDA ALL'INTEGRAZIONE
+==================================================================
+Tutti i servizi esterni usati in Lario-Wall e Dashboard-RPi, con
+collegamenti, esempi pronti e note per integrarli in un altro sito
+(per esempio pagine nuove sul sito del Borgo di Camerlata / Palio del
+Baradello). Verificati il 26 dicembre 2026.
+
+PRINCIPIO SEGUITO NEI PROGETTI
+------------------------------
+Solo fonti ufficiali o misure proprie, niente feed non ufficiali e
+niente scraping fragile. Ogni dato mostrato dichiara fonte e orario di
+aggiornamento; se la fonte non risponde si dichiara l'errore in parole
+semplici, mai dati inventati o vecchi spacciati per freschi.
+
+INDICE
+------
+1. Meteo Open-Meteo (senza chiave)
+2. Aria, pollini e UV Open-Meteo / CAMS (senza chiave)
+3. Geocoding Open-Meteo: nome luogo -> coordinate (senza chiave)
+4. Livello del Lago di Como: ARPA Lombardia, open data Regione
+5. Terremoti INGV (servizio ufficiale FDSN)
+6. Webcam del lago Valtline (scatti, non video)
+7. Traffico TomTom (serve chiave gratuita, mai nel frontend)
+8. Pi-hole locale (solo rete di casa)
+9. Google Calendar e Tasks (OAuth, solo lato server/dispositivo)
+10. Idee per il sito del Palio / Borgo di Camerlata
+11. Regole generali: cache, attribuzione, errori, chiavi
+
+
+1. METEO OPEN-METEO (senza chiave)
+----------------------------------
+Sito:        https://open-meteo.com
+Documenti:   https://open-meteo.com/en/docs
+Endpoint:    https://api.open-meteo.com/v1/forecast
+Costo:       gratuito per uso non commerciale, nessuna chiave.
+Attribuzione: richiesta, licenza CC BY 4.0. Esempio: "Dati meteo
+             Open-Meteo". Limiti generosi; non martellare: cache 30 min.
+
+Esempio completo per Como (45.8081, 9.0852), apribile nel browser:
+https://api.open-meteo.com/v1/forecast?latitude=45.8081&longitude=9.0852&timezone=Europe%2FRome&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&forecast_days=7
+
+Parametri utili:
+- latitude, longitude: coordinate del luogo.
+- timezone=Europe/Rome: orari gia' in ora italiana.
+- current: valori adesso (temperatura, umidita', percepita, codice
+  meteo, vento, raffiche, precipitazioni).
+- hourly: valori ora per ora (es. precipitation_probability).
+- daily: riepilogo giornaliero (min/max, probabilita' pioggia,
+  alba/tramonto).
+- forecast_days: quanti giorni (fino a 16).
+
+Il codice meteo (weather_code) e' un numero WMO da tradurre:
+0 sereno, 1 quasi sereno, 2 parzialmente nuvoloso, 3 nuvoloso,
+45 nebbia, 51 pioviggine leggera, 61 pioggia leggera, 63 pioggia,
+65 pioggia forte, 71 neve leggera, 80 rovesci leggeri, 95 temporale.
+Tabella completa nel codice: app/sources.py, dizionario WMO.
+
+Integrazione in una pagina web (JavaScript, funziona da browser,
+CORS aperto):
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=45.8081"
+    + "&longitude=9.0852&timezone=Europe%2FRome"
+    + "&current=temperature_2m,weather_code"
+    + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+    + "&forecast_days=7";
+  const dati = await (await fetch(url)).json();
+  // dati.current.temperature_2m  -> temperatura adesso
+  // dati.daily.time[i]           -> date dei prossimi giorni
+
+
+2. ARIA, POLLINI E UV OPEN-METEO / CAMS (senza chiave)
+------------------------------------------------------
+Documenti: https://open-meteo.com/en/docs/air-quality-api
+Endpoint:  https://air-quality-api.open-meteo.com/v1/air-quality
+Dati: indice europeo AQI, PM2.5, PM10, ozono, NO2, indice UV, pollini
+(betulla, graminacee, olivo, ambrosia, ontano, artemisia).
+Fonte dei modelli: CAMS Copernicus. Attribuzione come sopra.
+
+Esempio per Como:
+https://air-quality-api.open-meteo.com/v1/air-quality?latitude=45.8081&longitude=9.0852&timezone=Europe%2FRome&current=european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,uv_index,birch_pollen,grass_pollen,olive_pollen,ragweed_pollen,alder_pollen,mugwort_pollen
+
+Scala AQI europeo usata nei progetti: fino a 20 buona, 40 discreta,
+60 moderata, 80 scarsa, 100 molto scarsa, oltre pessima.
+Cache consigliata: 1 ora.
+
+
+3. GEOCODING OPEN-METEO: NOME LUOGO -> COORDINATE
+-------------------------------------------------
+Documenti: https://open-meteo.com/en/docs/geocoding-api
+Endpoint:  https://geocoding-api.open-meteo.com/v1/search
+Esempio:   https://geocoding-api.open-meteo.com/v1/search?name=Como&count=10&language=it&format=json
+
+Attenzione imparata sul campo: chiedi piu' risultati (count=10) e fai
+scegliere all'utente, con nome esatto e Italia per primi. Con count=1
+cercando "Como" era uscito "Comore".
+
+
+4. LIVELLO DEL LAGO DI COMO: ARPA LOMBARDIA, OPEN DATA REGIONE
+--------------------------------------------------------------
+Portale:   https://www.dati.lombardia.it
+Dataset:   "Dati sensori meteo" 647i-nhxk
+Endpoint:  https://www.dati.lombardia.it/resource/647i-nhxk.json
+Sensore usato: 8386 Valmadrera Malgrate, livello idrometrico in cm
+sullo zero idrometrico, letture ogni 10 minuti, stato "VA" = valido.
+
+Esempio (ultime 200 letture, dalla piu' recente):
+https://www.dati.lombardia.it/resource/647i-nhxk.json?$limit=200&idsensore=8386&idoperatore=1&$order=data%20DESC
+
+Campi utili: data (ora UTC), valore (cm), stato.
+Tendenza 24 ore: confronta l'ultima lettura con quella di circa 144
+righe prima (144 x 10 minuti = 24 ore).
+Attribuzione: "ARPA Lombardia, open data Regione Lombardia".
+Cache consigliata: 30 minuti. Controllo incrociato usato in fase di
+sviluppo: Consorzio dell'Adda pubblicava valori coerenti.
+
+
+5. TERREMOTI INGV (servizio ufficiale FDSN)
+------------------------------------------
+Sito:      https://www.ingv.it
+Servizio:  https://webservices.ingv.it/fdsnws/event/1/query
+Formato:   format=text restituisce righe separate da | con ora UTC,
+           latitudine, longitudine, profondita', magnitudo, luogo.
+
+Esempio (eventi magnitudo 2.5+ in un riquadro attorno a Como):
+https://webservices.ingv.it/fdsnws/event/1/query?format=text&orderby=time&limit=200&minlatitude=42.8&maxlatitude=48.8&minlongitude=5.1&maxlongitude=13.1&minmagnitude=2.5
+
+Nei progetti la distanza da Como e' calcolata in locale (formula di
+Haversine) e si tengono solo gli eventi entro 300 km.
+Attribuzione: "INGV". Cache consigliata: 15 minuti.
+
+
+6. WEBCAM DEL LAGO VALTLINE (scatti, non video)
+----------------------------------------------
+Sito:  https://webcam.valtline.it
+Indice lago: https://webcam.valtline.it/webcam-lago-di-como
+Scatto diretto: https://webcam.valtline.it/api/webcam/<nome>/latest
+Immagini JPEG/WebP aggiornate ogni pochi minuti nelle ore di luce.
+Niente video: poca banda, ideali anche su Raspberry Pi.
+
+Le otto webcam (pagina + scatto):
+- Como da Brunate:
+  https://webcam.valtline.it/webcam-como
+  https://webcam.valtline.it/api/webcam/como/latest
+- Sala Comacina:
+  https://webcam.valtline.it/webcam-sala-comacina
+  https://webcam.valtline.it/api/webcam/sala-comacina/latest
+- Lenno:
+  https://webcam.valtline.it/en/webcam-lenno
+  https://webcam.valtline.it/api/webcam/lenno/latest
+- Tremezzo:
+  https://webcam.valtline.it/en/webcam-tremezzo
+  https://webcam.valtline.it/api/webcam/tremezzo/latest
+- Varenna:
+  https://webcam.valtline.it/en/webcam-varenna
+  https://webcam.valtline.it/api/webcam/varenna/latest
+- Bellano:
+  https://webcam.valtline.it/en/webcam-bellano
+  https://webcam.valtline.it/api/webcam/bellano/latest
+- Colico:
+  https://webcam.valtline.it/webcam-colico
+  https://webcam.valtline.it/api/webcam/colico/latest
+- Domaso:
+  https://webcam.valtline.it/en/webcam-lago-di-como
+  https://webcam.valtline.it/api/webcam/domaso/latest
+
+Integrazione in una pagina web:
+  <img src="https://webcam.valtline.it/api/webcam/como/latest"
+       alt="Lago di Como da Brunate">
+  <p>Scatto Valtline Webcam, aggiornato ogni pochi minuti.</p>
+Per forzare lo scatto nuovo a ogni visita, aggiungi un parametro che
+cambia ogni 2 minuti, per esempio ?t=12345 con l'ora corrente.
+Nota di cortesia: per un sito pubblico e' bene chiedere il permesso a
+Valtline e citare sempre la fonte con collegamento alla pagina.
+Di notte gli scatti possono fermarsi: dichiara l'orario, non spacciare
+una foto vecchia per diretta.
+
+Alternative video scartate nei progetti: dirette YouTube (Espansione TV
+skyline di Como, Como Cam centro lago) occupano banda, portano
+interfaccia e pubblicita' e si rompono se la diretta cambia indirizzo.
+
+
+7. TRAFFICO TOMTOM (serve chiave gratuita, mai nel frontend)
+------------------------------------------------------------
+Sito sviluppatori: https://developer.tomtom.com
+Chiave: account gratuito su https://my.tomtom.com, sezione
+API & SDK Keys. Piano gratuito con limite giornaliero.
+Endpoint routing con traffico:
+https://api.tomtom.com/routing/1/calculateRoute/<lat1>,<lon1>:<lat2>,<lon2>/json?traffic=true&key=LA_TUA_CHIAVE
+Risposta: routes[0].summary con travelTimeInSeconds,
+trafficDelayInSeconds, lengthInMeters.
+
+REGOLA: la chiave non va mai nel codice di una pagina web pubblica ne'
+su GitHub. Solo lato server o sul dispositivo (nei progetti sta in
+config.json sul Raspberry, permessi 600, mai mostrata a schermo).
+Errori da dichiarare in parole semplici: chiave non valida, limite
+giornaliero raggiunto, servizio irraggiungibile. Mai codici strani.
+Nei progetti il tempo di percorrenza si mostra solo se e' quello vero
+col traffico: mai tempi teorici o fissi.
+
+
+8. PI-HOLE LOCALE (solo rete di casa)
+------------------------------------
+Documenti: https://docs.pi-hole.net
+API locale (Pi-hole v6): POST http://<host>/api/auth con password
+applicativa (Settings, Web interface/API, App password), poi
+GET http://<host>/api/stats/summary con header sid.
+Solo dalla rete di casa: mai esporre Pi-hole su internet.
+Password solo sul dispositivo, mai in chat o su GitHub.
+
+
+9. GOOGLE CALENDAR E TASKS (OAuth, solo lato server/dispositivo)
+----------------------------------------------------------------
+Documenti: https://developers.google.com/calendar e
+https://developers.google.com/tasks
+Permessi minimi usati nei progetti:
+- Calendario sola lettura:
+  https://www.googleapis.com/auth/calendar.events.readonly
+- Attivita' lettura/scrittura: https://www.googleapis.com/auth/tasks
+Serve un progetto Google Cloud con credenziali OAuth; credenziali e
+token restano solo sul dispositivo. Non integrare mai in una pagina
+pubblica: e' roba personale.
+
+
+10. IDEE PER IL SITO DEL PALIO / BORGO DI CAMERLATA
+--------------------------------------------------
+Pagine o sezioni che questi collegamenti rendono possibili, in stile
+contemporaneo ed editoriale come il resto del sito, colori del Borgo:
+- "Il lago oggi": webcam da Brunate a tutto schermo, livello del lago
+  ARPA con tendenza, meteo Como. Una finestra viva sul Lario.
+- "Meteo del Palio": nei giorni dell'evento, previsioni Como ora per
+  ora e probabilita' di pioggia da Open-Meteo, dichiarate come
+  previsioni con fonte e orario.
+- "Aria e pollini a Como": AQI e pollini di stagione, utile per chi
+  sta all'aperto tutto il giorno.
+- "Le webcam del lago": galleria delle otto Valtline con nome e
+  collegamento alla fonte.
+- Alba e tramonto (da Open-Meteo daily) per le giornate di festa.
+Tutto senza chiavi e senza costi, con la sola attribuzione delle fonti.
+
+
+11. REGOLE GENERALI: CACHE, ATTRIBUZIONE, ERRORI, CHIAVI
+--------------------------------------------------------
+- Cache: meteo 30 min, aria 1 ora, lago 30 min, terremoti 15 min,
+  webcam scatto ogni 2 min. Meno richieste, pagine piu' veloci,
+  rispetto dei limiti gratuiti.
+- Attribuzione sempre visibile: nome della fonte e orario
+  dell'ultimo aggiornamento accanto al dato.
+- Errori in parole semplici: "Fonte non raggiungibile, mostro gli
+  ultimi dati salvati" oppure "Dati non disponibili per ora".
+  Mai codici di errore grezzi, mai dati inventati.
+- Chiavi e password: mai nel frontend, mai su GitHub, mai in chat.
+  Solo lato server o sul dispositivo, permessi ristretti.
+- Se un dato non ha una fonte seria e stabile, non va in pagina:
+  meglio una sezione in meno che un feed fragile che si rompe.
