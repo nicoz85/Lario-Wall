@@ -55,10 +55,9 @@ const renderers={
   </div>
   ${footer("rete",m)}`;},
  lan(m){const d=m.data,devs=d.devices;
-  const named=devs.filter(x=>x.name);
   const chips=devs.map(x=>{
     const last=x.ip.split(".").pop();
-    const label=x.role==="router"?"router":x.role?"Raspberry":x.name?esc(x.name):"."+last;
+    const label=x.role==="router"?"router":x.role?"Raspberry":"."+last;
     const cls=x.role?"lan-chip lan-chip-key":"lan-chip";
     return `<span class="${cls}" title="${esc(x.ip)}">${label}</span>`;}).join("");
   const fs=devs.length<=12?30:devs.length<=24?24:devs.length<=40?19:15;
@@ -76,15 +75,7 @@ const renderers={
     </div>
     <div class="lan-devices">
       <div class="lan-devices-title">Indirizzi sulla rete <span>${esc((d.subnet||"").replace(".0/24",".x"))}</span></div>
-      <div class="lan-chips" style="font-size:${fs}px">${chips}</div>
-      ${named.length?"":`<p class="lan-note">Nessun nome annunciato via mDNS: mostro solo l'ultima cifra dell'indirizzo.</p>`}
-    </div>
-  </div>
-  ${footer("lan",m)}`;},
- pihole(m){const d=m.data;
-  if(!d.configured)return `<div class="kicker">Pi-hole</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza host e password applicativa sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("pihole",m)}`;
-  const s=d.summary||{};
-  return `<div class="kicker">Pi-hole locale</div><h1 class="view">${s.queries?.blocked??"—"} bloccate</h1><p class="sub">su ${s.queries?.total??"—"} richieste DNS</p>${footer("pihole",m)}`;},
+      <div class="lan-chips" style="font-size:${fs}px">${chips}</div> bloccate</h1><p class="sub">su ${s.queries?.total??"—"} richieste DNS</p>${footer("pihole",m)}`;},
  traffico(m){const d=m.data;
   if(!d.configured)return `<div class="kicker">Traffico TomTom</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza chiave sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("traffico",m)}`;
   return `<div class="kicker">Traffico TomTom · Cerro Maggiore → Como</div><div class="big">${d.minutes} min</div><p class="sub">${d.km} km · ritardo traffico ${d.delay_minutes} min</p>${footer("traffico",m)}`;}
