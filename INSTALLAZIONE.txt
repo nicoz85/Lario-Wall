@@ -119,8 +119,10 @@ Da lì, con salvataggio immediato sul Raspberry:
   Fine settimana, Sole/luna/festività, Terremoti INGV, Casa e rete,
   Pi-hole, Traffico TomTom. Un modulo spento non viene proprio
   interrogato e non entra in rotazione.
-- Sfondo: Automatico (grigio e-ink di giorno, nero di notte), E-ink
-  grigio sempre, Nero sempre. Mai bianco luminoso.
+- Aspetto, in cima alla configurazione: modalita' scura con sfondo
+  nero, luminosita' dello schermo con cursore, sfondo Automatico
+  (grigio e-ink di giorno, nero di notte), E-ink grigio o Nero.
+  Mai bianco luminoso.
 - Secondi per vista, luminosità, attenuazione serale, standby notturno
   e ora di riaccensione. In standby lo schermo è nero con l'orologio
   tenue; mouse o un tasto lo risvegliano per 5 minuti.

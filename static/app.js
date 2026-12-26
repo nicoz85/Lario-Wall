@@ -114,7 +114,9 @@ function buildConfig(){
     `<div class="toggle"><span>${esc(label)}</span><input type="checkbox" data-webcam="${k}" ${s.webcams&&s.webcams[k]?"checked":""}></div>`).join("");
   document.querySelectorAll("[data-webcam]").forEach(el=>el.onchange=()=>save({webcams:{[el.dataset.webcam]:el.checked}}));
   $("theme").value=s.display.theme;$("rotation").value=s.display.rotation_seconds;
-  $("brightness").value=s.display.brightness_percent;$("dim-start").value=s.display.night_dim_start;
+  $("brightness").value=s.display.brightness_percent;
+  $("brightness-value").textContent=s.display.brightness_percent+"%";
+  $("dark-mode").checked=s.display.theme==="nero";$("dim-start").value=s.display.night_dim_start;
   $("standby-start").value=s.display.standby_start;$("standby-end").value=s.display.standby_end;
   $("quake-mag").value=s.earthquakes.min_magnitude;$("version").textContent=state.version;
   $("secret-state").textContent=`Pi-hole: ${s.pihole_configured?"configurato sul Raspberry":"non configurato"} · TomTom: ${s.tomtom_configured?"configurato sul Raspberry":"non configurato"} (valori mai mostrati)`;
@@ -152,7 +154,10 @@ $("config-btn").onclick=()=>{buildConfig();$("config").hidden=false;clearTimeout
 $("config-close").onclick=()=>{$("config").hidden=true;show();schedule();};
 $("theme").onchange=e=>save({display:{theme:e.target.value}});
 $("rotation").onchange=e=>save({display:{rotation_seconds:Number(e.target.value)}});
+$("brightness").oninput=e=>{$("brightness-value").textContent=e.target.value+"%";
+  document.body.style.filter=`brightness(${e.target.value}%)`;};
 $("brightness").onchange=e=>save({display:{brightness_percent:Number(e.target.value)}});
+$("dark-mode").onchange=e=>save({display:{theme:e.target.checked?"nero":"automatico"}});
 $("dim-start").onchange=e=>save({display:{night_dim_start:e.target.value}});
 $("standby-start").onchange=e=>save({display:{standby_start:e.target.value}});
 $("standby-end").onchange=e=>save({display:{standby_end:e.target.value}});

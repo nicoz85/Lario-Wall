@@ -9,16 +9,18 @@
 <section id="config" hidden>
   <h1>Configurazione Lario-Wall</h1>
   <p class="muted">Le modifiche si salvano subito sul Raspberry. Chiavi e password non si vedono mai qui.</p>
+  <h2>Aspetto</h2>
+  <div class="toggle"><span>Modalità scura (sfondo nero)</span><input type="checkbox" id="dark-mode"></div>
+  <label>Luminosità schermo <span><input id="brightness" type="range" min="20" max="100" step="5"> <strong id="brightness-value"></strong></span></label>
+  <label>Sfondo
+    <select id="theme"><option value="automatico">Automatico</option><option value="eink">E-ink grigio</option><option value="nero">Nero</option></select>
+  </label>
   <h2>Moduli in rotazione</h2><div id="module-toggles"></div>
   <h2>Webcam del lago (scatti)</h2>
   <p class="muted">Solo immagini aggiornate ogni pochi minuti, niente video: poca banda. Ogni webcam selezionata entra in rotazione con la sua vista.</p>
   <div id="webcam-toggles"></div>
-  <h2>Aspetto e rotazione</h2>
-  <label>Sfondo
-    <select id="theme"><option value="automatico">Automatico</option><option value="eink">E-ink grigio</option><option value="nero">Nero</option></select>
-  </label>
+  <h2>Rotazione e orari</h2>
   <label>Secondi per vista <input id="rotation" type="number" min="8" max="300" step="1"></label>
-  <label>Luminosità (%) <input id="brightness" type="number" min="20" max="100" step="5"></label>
   <label>Attenuazione serale dalle <input id="dim-start" type="time"></label>
   <label>Standby notturno dalle <input id="standby-start" type="time"></label>
   <label>Riaccensione alle <input id="standby-end" type="time"></label>
