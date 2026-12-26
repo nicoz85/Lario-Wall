@@ -116,7 +116,8 @@ Pulsante con l'ingranaggio in alto a destra sullo schermo (col mouse).
 Da lì, con salvataggio immediato sul Raspberry:
 
 - Moduli singoli on/off: Como ora, Aria/pollini/UV, Livello del lago,
-  Fine settimana, Sole/luna/festività, Terremoti INGV, Casa e rete,
+  Fine settimana, Sole/luna/festività, Cielo di stasera,
+  Terremoti INGV, Casa e rete,
   Pi-hole, Traffico TomTom. Un modulo spento non viene proprio
   interrogato e non entra in rotazione.
 - Aspetto, in cima alla configurazione: modalita' scura con sfondo
@@ -140,6 +141,14 @@ Da lì, con salvataggio immediato sul Raspberry:
   nelle ore di luce, niente video e poca banda; ogni webcam
   selezionata entra in rotazione con la sua vista. Di default sono
   accese Brunate, Sala Comacina e Tremezzo.
+- Cielo di stasera: Luna (fase, percentuale illuminata, ora in cui
+  sorge e cala), pianeti visibili dopo il tramonto con direzione
+  indicativa, prossimo sciame di stelle cadenti e prossimo passaggio
+  visibile della Stazione Spaziale (ISS) sopra Como. Luna, pianeti e
+  sciami sono calcolati sul Raspberry, senza rete; i dati orbitali
+  ISS sono gratuiti (CelesTrak) e NON richiedono nessuna chiave ne'
+  account. Se la fonte orbitale non risponde, la vista lo dice in
+  chiaro e riprova da sola. Precisione indicativa, da dashboard.
 - Frecce sinistra/destra della tastiera cambiano vista a mano.
 - La pagina scorre con la rotella del mouse o con i pulsanti freccia
   in basso a destra: la tastiera non serve per nessun controllo.

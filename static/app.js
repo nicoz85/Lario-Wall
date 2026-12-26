@@ -39,6 +39,31 @@ const renderers={
    <div class="card"><div class="label">${esc(d.moon.name)}</div><div class="value">${d.moon.illumination_percent}%</div><div class="note">illuminazione · età ${d.moon.age_days} giorni</div></div>
    <div class="card"><div class="label">Prossime festività</div>${d.holidays.map(h=>`<div class="note">${fmtDay(h.date)} — ${esc(h.name)}${h.days===0?" (oggi)":h.days===1?" (domani)":` (tra ${h.days} giorni)`}</div>`).join("")}</div>
   </div>${footer("sole_luna",m)}`;},
+ cielo(m){const d=m.data,mo=d.moon,iss=d.iss,sh=d.shower;
+  const frac=mo.fraction??0.5,waxing=frac<=0.5;
+  const rx=Math.max(2,Math.abs(Math.cos(2*Math.PI*frac))*46);
+  const sweepOuter=waxing?1:0;
+  const sweepInner=(waxing?(frac<0.25?0:1):(frac<0.75?1:0));
+  const moonSvg=`<svg class="moon" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="moon-dark"/><path d="M50 4 A46 46 0 0 ${sweepOuter} 50 96 A${rx} 46 0 0 ${sweepInner} 50 4 Z" class="moon-lit"/></svg>`;
+  const planets=d.planets&&d.planets.length
+    ?d.planets.map(x=>`<div class="note"><strong>${esc(x.name)}</strong> a ${esc(x.direction)}, ${esc(x.height)}</div>`).join("")
+    :'<div class="note">Nessun pianeta ben visibile dopo il tramonto.</div>';
+  const issLine=!iss||!iss.available
+    ?`<div class="note warn">${esc(iss&&iss.message||"Passaggi ISS non disponibili ora.")}</div>`
+    :iss.time
+      ?`<div class="value">${esc(iss.time)}</div><div class="note">${fmtDay(iss.date)} · verso ${esc(iss.direction)} · altezza max ${iss.max_altitude_deg}°${iss.stale?" · dati orbitali salvati":""}</div>`
+      :`<div class="note">${esc(iss.message||"Nessun passaggio ben visibile nelle prossime notti.")}</div>`;
+  return `<div class="kicker">Cielo di stasera · Como</div>
+  <div class="grid cielo-grid">
+   <div class="card cielo-moon">${moonSvg}<div>
+     <div class="label">Luna</div><div class="value">${esc(mo.phase)}</div>
+     <div class="note">${mo.illumination_percent}% illuminata · sorge ${mo.rise||"—"} · cala ${mo.set||"—"}</div></div></div>
+   <div class="card"><div class="label">Pianeti dopo il tramonto (${esc(d.planets_at||"")})</div>${planets}
+     <div class="note muted">Direzioni indicative, precisione da dashboard.</div></div>
+   <div class="card"><div class="label">Stelle cadenti</div><div class="value">${esc(sh.name)}</div>
+     <div class="note">picco ${fmtDay(sh.peak)}${sh.days===0?" (stasera)":sh.days===1?" (domani)":` (tra ${sh.days} giorni)`}</div></div>
+   <div class="card"><div class="label">Stazione Spaziale (ISS)</div>${issLine}</div>
+  </div>${footer("cielo",m)}`;},
  terremoti(m){const d=m.data;
   const body=d.events.length?d.events.map(e=>`<p class="sub">M ${e.magnitude} · ${esc(e.place)} · ${e.distance_km} km da Como · ${fmtTime(e.time_utc)}</p>`).join("")
     :`<p class="sub">Nessun terremoto di magnitudo ${d.min_magnitude} o più entro ${d.radius_km} km da Como negli ultimi eventi INGV.</p>`;
@@ -89,7 +114,7 @@ const renderers={
   if(!d.configured)return `<div class="kicker">Traffico TomTom</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza chiave sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("traffico",m)}`;
   return `<div class="kicker">Traffico TomTom · Cerro Maggiore → Como</div><div class="big">${d.minutes} min</div><p class="sub">${d.km} km · ritardo traffico ${d.delay_minutes} min</p>${footer("traffico",m)}`;}
 };
-const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e luna",terremoti:"Terremoti",rete:"Rete",lan:"LAN",pihole:"Pi-hole",traffico:"Traffico"};
+const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e luna",cielo:"Cielo di stasera",terremoti:"Terremoti",rete:"Rete",lan:"LAN",pihole:"Pi-hole",traffico:"Traffico"};
 function webcamView(m){
   const bust=Math.floor(Date.now()/120000);
   return `<div class="kicker">Webcam del lago · scatto aggiornato ogni pochi minuti</div>

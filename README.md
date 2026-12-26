@@ -38,6 +38,12 @@ Attivi di default:
 - **Sole, luna e festività** — alba, tramonto, fase lunare, festività italiane
   e patroni Sant'Abbondio (31 agosto) e Sant'Ambrogio (7 dicembre).
   Calcolo locale sul Raspberry, nessuna rete.
+- **Cielo di stasera** — Luna con fase, illuminazione e orari di sorgere
+  e calare, pianeti visibili dopo il tramonto con direzione indicativa,
+  prossimo sciame di stelle cadenti e prossimo passaggio visibile della
+  Stazione Spaziale (ISS) sopra Como. Calcoli locali sul Raspberry; dati
+  orbitali ISS gratuiti CelesTrak, nessuna chiave. Nessun collegamento
+  esterno in vista.
 - **Terremoti INGV** — solo eventi sopra la magnitudo scelta (default 2.5)
   entro 300 km da Como, con distanza.
   Fonte: [INGV, servizio ufficiale FDSN](https://webservices.ingv.it/).

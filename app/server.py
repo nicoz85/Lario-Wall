@@ -2,12 +2,13 @@ import json,os,subprocess,urllib.error
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from zoneinfo import ZoneInfo
-from . import astro,network,sources
+from . import astro,network,sky,sources
 from .config import ROOT,WEBCAMS,apply_settings,load_config,public_config,save_config
 TZ=ZoneInfo("Europe/Rome")
+SKY=sky.SkyService({"timezone":"Europe/Rome"})
 SOURCES={"meteo":"Open-Meteo (modelli meteo europei)","aria":"Open-Meteo / CAMS Copernicus",
 "lago":"ARPA Lombardia, open data Regione Lombardia","fine_settimana":"Open-Meteo",
-"sole_luna":"Calcolo locale sul Raspberry","terremoti":"INGV, servizio ufficiale FDSN",
+"sole_luna":"Calcolo locale sul Raspberry","cielo":"Calcoli locali · dati orbitali CelesTrak","terremoti":"INGV, servizio ufficiale FDSN",
 "rete":"Misure del Raspberry in casa","pihole":"Pi-hole locale","traffico":"TomTom Traffic",
 "webcam":"Valtline Webcam (scatti)","lan":"Scansione attiva del Raspberry sulla rete di casa"}
 def _git(*args,timeout=15):
@@ -49,6 +50,14 @@ def check_source(name,cfg):
             return True,"Fine settimana funziona: Como e Sondrio rispondono."
         if name=="sole_luna":
             return True,"Calcolo locale attivo: nessuna fonte esterna da raggiungere."
+        if name=="cielo":
+            d=SKY.sky()
+            iss=d["iss"]
+            if iss.get("available") and iss.get("time"):
+                return True,"Cielo funziona: calcoli locali attivi, prossimo passaggio ISS alle %s verso %s."%(iss["time"],iss["direction"])
+            if iss.get("available"):
+                return True,"Cielo funziona: calcoli locali attivi, nessun passaggio ISS ben visibile nelle prossime notti."
+            return False,"Calcoli locali attivi, ma la fonte dei dati orbitali ISS non risponde ora: riprovo da solo."
         if name=="terremoti":
             d=sources.earthquakes(cfg)
             return True,"INGV funziona: %d eventi sopra soglia entro %s km."%(len(d["events"]),d["radius_km"])
@@ -124,6 +133,7 @@ def module_state(cfg):
         out["sole_luna"]={"data":{"sun":astro.sun_times(now.date(),como["lat"],como["lon"],offset),
             "moon":astro.moon_phase(now),"holidays":astro.next_holidays(now.date())},
             "updated_at":now.isoformat(),"stale":False,"error":None,"source":SOURCES["sole_luna"]}
+    add("cielo",1800,SKY.sky)
     add("terremoti",900,lambda:sources.earthquakes(cfg))
     add("rete",120,lambda:network.measure(cfg))
     add("lan",600,network.scan_lan)

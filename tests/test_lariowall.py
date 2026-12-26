@@ -133,8 +133,40 @@ class LanTests(unittest.TestCase):
 class RendererTests(unittest.TestCase):
     def test_all_renderers_present(self):
         js=open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"static/app.js")).read()
-        for name in ["meteo","aria","lago","fine_settimana","sole_luna","terremoti","rete","lan","pihole","traffico"]:
+        for name in ["meteo","aria","lago","fine_settimana","sole_luna","cielo","terremoti","rete","lan","pihole","traffico"]:
             self.assertIn(name+"(m){",js)
         lan=js[js.index(" lan(m){"):js.index(" pihole(m){")]
         self.assertNotIn("s.queries",lan)
         self.assertIn('footer("lan",m)',lan)
+
+class CieloTests(unittest.TestCase):
+    def test_cielo_default_on_and_whitelist(self):
+        self.assertTrue(DEFAULTS["modules"]["cielo"])
+        cfg=copy.deepcopy(DEFAULTS)
+        applied=apply_settings(cfg,{"modules":{"cielo":False}})
+        self.assertEqual(applied,["modules.cielo"]);self.assertFalse(cfg["modules"]["cielo"])
+    def test_moon_full_known_date(self):
+        from app import sky
+        m=sky.moon(datetime(2024,1,25,17,54,tzinfo=timezone.utc))
+        self.assertGreater(m["illumination_percent"],95)
+    def test_next_shower(self):
+        from app import sky
+        sh=sky.next_shower(date(2026,12,26))
+        self.assertEqual(sh["name"],"Quadrantidi");self.assertEqual(sh["days"],8)
+    def test_planets_smoke(self):
+        from app import sky
+        for pl in sky.planets(datetime(2026,12,26,17,0,tzinfo=timezone.utc)):
+            self.assertIn(pl["direction"],sky.DIRS)
+            self.assertIn(pl["height"],("basso","alto"))
+    def test_parse_tle_fixture(self):
+        from app import sky
+        tle=sky.parse_tle("ISS (ZARYA)\n"
+          "1 25544U 98067A   26360.50000000  .00016717  00000-0  10270-3 0  9000\n"
+          "2 25544  51.6400 208.9163 0006703  69.9862  25.2906 15.49560532    10\n")
+        self.assertAlmostEqual(tle["inclination"],51.64,places=2)
+        self.assertAlmostEqual(tle["mean_motion"],15.49560532,places=5)
+    def test_cielo_view_no_external_links(self):
+        js=open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"static/app.js")).read()
+        cielo=js[js.index(" cielo(m){"):js.index(" terremoti(m){")]
+        self.assertNotIn("http://",cielo);self.assertNotIn("https://",cielo)
+        self.assertIn('footer("cielo",m)',cielo)

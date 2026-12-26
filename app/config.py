@@ -7,6 +7,7 @@ MODULES={
  "lago":{"label":"Livello del lago di Como","default":True},
  "fine_settimana":{"label":"Meteo del fine settimana","default":True},
  "sole_luna":{"label":"Sole, luna e festività","default":True},
+ "cielo":{"label":"Cielo di stasera (Luna, pianeti, ISS)","default":True},
  "terremoti":{"label":"Terremoti INGV sopra soglia","default":True},
  "rete":{"label":"Casa e rete (misure del Raspberry)","default":True},
  "lan":{"label":"Dispositivi sulla rete di casa (LAN)","default":True},

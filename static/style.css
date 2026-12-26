@@ -104,3 +104,12 @@ table.lan td,table.lan th{padding:.16em .5em .16em 0}
 .lan-note{opacity:.65;font-size:clamp(14px,2.2vmin,21px);margin-top:1em}
 @media (max-aspect-ratio:4/5){.lan-layout{grid-template-columns:1fr;gap:2vh;align-items:start}
 .lan-count{font-size:clamp(70px,18vmin,120px)}}
+
+/* Cielo di stasera: Luna grande, carte leggibili da lontano. */
+.cielo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cielo-moon{display:flex;align-items:center;gap:2vw}
+svg.moon{width:clamp(90px,20vmin,210px);height:auto;flex:0 0 auto}
+.moon-dark{fill:none;stroke:currentColor;stroke-width:2;opacity:.45}
+.moon-lit{fill:currentColor;opacity:.92}
+@media (max-aspect-ratio:3/2){.cielo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}svg.moon{width:clamp(80px,17vmin,160px)}}
+@media (max-height:650px){svg.moon{width:clamp(64px,15vmin,110px)}}
