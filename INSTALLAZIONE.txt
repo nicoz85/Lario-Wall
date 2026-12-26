@@ -253,3 +253,14 @@ Disattivarlo all'avvio:     systemctl --user disable lariowall
 Rimuovere tutto: cancella la cartella Lario-Wall nella home e i due
 collegamenti sul desktop. config.json con eventuali chiavi sta dentro
 quella cartella: cancellandola spariscono anche i segreti locali.
+
+
+I collegamenti sul desktop non fanno niente:
+  Ricreali con:
+    cd
+    cd Lario-Wall
+    bash scripts/shortcuts.sh
+  Poi doppio clic su "Lario-Wall". Se ancora non parte, lancia a mano
+  per vedere l'errore:
+    bash scripts/kiosk.sh
+  e riferisci il messaggio che compare nel terminale.

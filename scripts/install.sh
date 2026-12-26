@@ -22,24 +22,7 @@ WantedBy=default.target
 EOF
 systemctl --user daemon-reload
 systemctl --user enable --now lariowall.service
-# Desktop shortcuts
-cat > "$HOME/Desktop/Lario-Wall.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=Lario-Wall
-Exec=/bin/bash $DIR/scripts/kiosk.sh
-Terminal=false
-Categories=Utility;
-EOF
-cat > "$HOME/Desktop/Aggiorna-Lario-Wall.desktop" <<EOF
-[Desktop Entry]
-Type=Application
-Name=Aggiorna Lario-Wall
-Exec=/bin/bash $DIR/scripts/update-desktop.sh
-Terminal=true
-Categories=Utility;
-EOF
-chmod +x "$HOME/Desktop/Lario-Wall.desktop" "$HOME/Desktop/Aggiorna-Lario-Wall.desktop"
+bash scripts/shortcuts.sh
 # Keep the screen on while kiosk runs (night dim/standby are handled in the page).
 if command -v xset >/dev/null 2>&1; then xset s off -dpms 2>/dev/null || true; fi
 echo "Installato. Servizio: systemctl --user status lariowall"
