@@ -89,6 +89,28 @@ def local_ip():
         s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
         s.connect(("1.1.1.1",80)); ip=s.getsockname()[0]; s.close(); return ip
     except Exception: return None
+def dhcp_server():
+    """DHCP server that gave this Pi its address, from local lease data.
+    Tries NetworkManager, then dhclient/systemd-networkd lease files."""
+    try:
+        r=subprocess.run(["nmcli","-t","-f","DHCP4.OPTION","device","show"],
+                         capture_output=True,text=True,timeout=5)
+        for line in r.stdout.splitlines():
+            if "dhcp_server_identifier" in line:
+                return line.rsplit("=",1)[-1].strip().split()[-1]
+    except Exception: pass
+    import glob,re
+    for pattern in ("/var/lib/dhcp/dhclient*.leases","/var/lib/dhcpcd/*.lease",
+                    "/run/systemd/netif/leases/*"):
+        for path in sorted(glob.glob(pattern)):
+            try: text=open(path,errors="ignore").read()
+            except OSError: continue
+            m=re.findall(r"dhcp-server-identifier\s+([0-9.]+)",text) or \
+              re.findall(r"SERVER_ADDRESS=([0-9.]+)",text) or \
+              re.findall(r"dhcp_server_identifier=([0-9.]+)",text)
+            if m: return m[-1]
+    return None
+
 def scan_lan():
     """Active scan of the local /24: parallel ping sweep, then ARP table.
     No extra packages needed. Devices that ignore ping but answer ARP
@@ -118,4 +140,4 @@ def scan_lan():
         role="questo Raspberry" if ip==me else "router" if ip==gw else ""
         result.append({"ip":ip,"mac":d.get("mac",""),"name":name,"role":role,
                        "responds":ip in alive})
-    return {"subnet":subnet,"devices":result,"me":me,"gateway":gw}
+    return {"subnet":subnet,"devices":result,"me":me,"gateway":gw,"dhcp":dhcp_server()}
