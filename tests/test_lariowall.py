@@ -58,4 +58,11 @@ class ParserTests(unittest.TestCase):
         cfg=copy.deepcopy(DEFAULTS)
         self.assertEqual(sources.traffic(cfg),{"configured":False})
         self.assertEqual(sources.pihole(cfg),{"configured":False})
+class KioskTests(unittest.TestCase):
+    def test_no_keyring_prompt(self):
+        # Regressione: senza --password-store=basic Chromium chiede la
+        # password del portachiavi GNOME al primo avvio kiosk.
+        root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root,"scripts","kiosk.sh"),encoding="utf-8") as f:
+            self.assertIn("--password-store=basic",f.read())
 if __name__=="__main__": unittest.main()

@@ -203,6 +203,15 @@ Il monitor si spegne da solo:
   Vedi il punto 4, Screen Blanking. Attenuazione e standby della pagina
   sono un'altra cosa e si regolano dalla configurazione.
 
+Compare la richiesta di password del portachiavi (keyring / "Default
+Keyring") al primo avvio:
+  È Chromium che chiede dove conservare le password. Lascia il campo
+  vuoto e conferma: la dashboard non ha password da salvare. Dalla
+  versione aggiornata lo script di avvio usa --password-store=basic,
+  quindi la richiesta non deve più comparire; se la vedi ancora,
+  aggiorna con: bash scripts/update.sh
+  poi chiudi e riapri la dashboard dal collegamento sul desktop.
+
 Chromium non trovato:
   Ripeti il punto 2. Su versioni molto vecchie di Raspberry Pi OS il
   pacchetto poteva chiamarsi chromium-browser; lo script di avvio cerca
