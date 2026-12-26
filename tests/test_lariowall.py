@@ -132,7 +132,7 @@ class LanTests(unittest.TestCase):
 
 class RendererTests(unittest.TestCase):
     def test_all_renderers_present(self):
-        js=(ROOT/"static/app.js").read_text()
+        js=open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"static/app.js")).read()
         for name in ["meteo","aria","lago","fine_settimana","sole_luna","terremoti","rete","lan","pihole","traffico"]:
             self.assertIn(name+"(m){",js)
         lan=js[js.index(" lan(m){"):js.index(" pihole(m){")]
