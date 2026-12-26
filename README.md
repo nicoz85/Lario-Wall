@@ -94,3 +94,11 @@ risposta in parole semplici; sezione **Versione e aggiornamenti** con
 versione installata, controllo su GitHub e pulsante **Aggiorna ora**
 che aggiorna senza chiudere la dashboard; pulsante **Esci al
 desktop** per uscire dal kiosk senza tastiera.
+
+## Webcam del lago
+
+Modulo **Webcam del lago** con scatti Valtline Webcam aggiornati ogni
+pochi minuti nelle ore di luce: niente video, poca banda. Nella
+configurazione si selezionano le singole webcam (Como da Brunate, Sala
+Comacina, Lenno, Tremezzo, Varenna, Bellano, Colico, Domaso); ognuna
+selezionata entra in rotazione con la sua vista, nome e fonte.

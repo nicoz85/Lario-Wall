@@ -75,3 +75,6 @@ body.dim #stage{filter:brightness(.45)}
 #scroll-btns button{margin-top:0!important;padding:14px 18px;font-size:22px}
 #exit-btn{border:2px solid currentColor}
 #config{padding-right:110px}
+
+img.cam{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:18px;margin-top:1.5vh}
+h1.view.cam-title{font-size:clamp(28px,6vmin,72px)}

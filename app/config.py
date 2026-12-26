@@ -11,9 +11,21 @@ MODULES={
  "rete":{"label":"Casa e rete (misure del Raspberry)","default":True},
  "pihole":{"label":"Pi-hole (spento per ora)","default":False},
  "traffico":{"label":"Traffico TomTom (spento per ora)","default":False},
+ "webcam":{"label":"Webcam del lago (scatti, non video)","default":True},
+}
+WEBCAMS={
+ "como":{"label":"Como da Brunate","slug":"como","default":True},
+ "sala-comacina":{"label":"Sala Comacina e Isola Comacina","slug":"sala-comacina","default":True},
+ "lenno":{"label":"Lenno verso Bellagio","slug":"lenno","default":False},
+ "tremezzo":{"label":"Tremezzo verso Bellagio","slug":"tremezzo","default":True},
+ "varenna":{"label":"Varenna e centro lago","slug":"varenna","default":False},
+ "bellano":{"label":"Bellano verso Menaggio","slug":"bellano","default":False},
+ "colico":{"label":"Colico, alto lago","slug":"colico","default":False},
+ "domaso":{"label":"Domaso, alto lago","slug":"domaso","default":False},
 }
 DEFAULTS={
  "modules":{k:v["default"] for k,v in MODULES.items()},
+ "webcams":{k:v["default"] for k,v in WEBCAMS.items()},
  "display":{"theme":"automatico","rotation_seconds":25,"night_dim_start":"22:30","night_dim_end":"07:00","standby_start":"23:30","standby_end":"07:00","brightness_percent":100},
  "places":{"como":{"name":"Como","lat":45.8081,"lon":9.0852},"valtellina":{"name":"Sondrio (Valtellina)","lat":46.1709,"lon":9.8695}},
  "earthquakes":{"min_magnitude":2.5,"radius_km":300},
@@ -43,6 +55,8 @@ def public_config(cfg):
     return {"modules":dict(cfg["modules"]),"display":dict(cfg["display"]),
             "earthquakes":dict(cfg["earthquakes"]),
             "module_labels":{k:v["label"] for k,v in MODULES.items()},
+            "webcams":dict(cfg.get("webcams",{})),
+            "webcam_labels":{k:v["label"] for k,v in WEBCAMS.items()},
             "pihole_configured":bool(cfg["pihole"].get("host") and cfg["pihole"].get("app_password")),
             "tomtom_configured":bool(cfg["tomtom"].get("api_key"))}
 def apply_settings(cfg,payload):
@@ -53,6 +67,10 @@ def apply_settings(cfg,payload):
     if isinstance(mods,dict):
         for k,v in mods.items():
             if k in MODULES and isinstance(v,bool): cfg["modules"][k]=v; applied.append("modules."+k)
+    cams=payload.get("webcams")
+    if isinstance(cams,dict):
+        for k,v in cams.items():
+            if k in WEBCAMS and isinstance(v,bool): cfg["webcams"][k]=v; applied.append("webcams."+k)
     disp=payload.get("display")
     if isinstance(disp,dict):
         if disp.get("theme") in ("automatico","eink","nero"): cfg["display"]["theme"]=disp["theme"]; applied.append("display.theme")

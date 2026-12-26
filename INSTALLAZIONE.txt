@@ -125,6 +125,12 @@ Da lì, con salvataggio immediato sul Raspberry:
   e ora di riaccensione. In standby lo schermo è nero con l'orologio
   tenue; mouse o un tasto lo risvegliano per 5 minuti.
 - Magnitudo minima dei terremoti mostrati.
+- Webcam del lago: sezione apposita per selezionare le singole webcam
+  Valtline (Como da Brunate, Sala Comacina, Lenno, Tremezzo, Varenna,
+  Bellano, Colico, Domaso). Solo scatti aggiornati ogni pochi minuti
+  nelle ore di luce, niente video e poca banda; ogni webcam
+  selezionata entra in rotazione con la sua vista. Di default sono
+  accese Brunate, Sala Comacina e Tremezzo.
 - Frecce sinistra/destra della tastiera cambiano vista a mano.
 - La pagina scorre con la rotella del mouse o con i pulsanti freccia
   in basso a destra: la tastiera non serve per nessun controllo.

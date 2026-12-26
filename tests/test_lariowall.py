@@ -99,3 +99,23 @@ class VerificheTests(unittest.TestCase):
         html=open(os.path.join(root,"static","index.html"),encoding="utf-8").read()
         for marker in ("Verifiche delle fonti","Versione e aggiornamenti","Aggiorna ora","Esci al desktop"):
             self.assertIn(marker,html)
+
+class WebcamTests(unittest.TestCase):
+    def test_webcam_defaults_snapshots(self):
+        from app.config import WEBCAMS
+        self.assertTrue(DEFAULTS["modules"]["webcam"])
+        selected=[k for k,v in DEFAULTS["webcams"].items() if v]
+        self.assertEqual(selected,["como","sala-comacina","tremezzo"])
+        self.assertEqual(len(WEBCAMS),8)
+    def test_webcam_selection_whitelist(self):
+        cfg=copy.deepcopy(DEFAULTS)
+        applied=apply_settings(cfg,{"webcams":{"colico":True,"sconosciuta":True}})
+        self.assertEqual(applied,["webcams.colico"]);self.assertTrue(cfg["webcams"]["colico"])
+    def test_webcam_views_in_state(self):
+        from app import server
+        cfg=copy.deepcopy(DEFAULTS)
+        for k in cfg["modules"]:
+            if k!="webcam": cfg["modules"][k]=False
+        out=server.module_state(cfg)
+        self.assertEqual(sorted(out),["webcam_como","webcam_sala-comacina","webcam_tremezzo"])
+        self.assertIn("/api/webcam/como/latest",out["webcam_como"]["data"]["image_url"])

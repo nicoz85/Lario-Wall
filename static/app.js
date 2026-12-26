@@ -63,6 +63,13 @@ const renderers={
   return `<div class="kicker">Traffico TomTom · Cerro Maggiore → Como</div><div class="big">${d.minutes} min</div><p class="sub">${d.km} km · ritardo traffico ${d.delay_minutes} min</p>${footer("traffico",m)}`;}
 };
 const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e luna",terremoti:"Terremoti",rete:"Rete",pihole:"Pi-hole",traffico:"Traffico"};
+function webcamView(m){
+  const bust=Math.floor(Date.now()/120000);
+  return `<div class="kicker">Webcam del lago · scatto aggiornato ogni pochi minuti</div>
+  <h1 class="view cam-title">${esc(m.data.name)}</h1>
+  <img class="cam" src="${esc(m.data.image_url)}?t=${bust}" alt="Scatto webcam ${esc(m.data.name)}">
+  ${footer("webcam",m)}`;
+}
 function applyTheme(){
   const s=state.settings.display,h=new Date().getHours();
   const night=h>=22||h<7;
@@ -78,10 +85,10 @@ function applyTheme(){
 }
 function show(){
   if(!state)return; applyTheme();
-  views=Object.keys(state.modules).filter(k=>state.settings.modules[k]);
+  views=Object.keys(state.modules).filter(k=>k.startsWith("webcam_")||state.settings.modules[k]);
   if(!views.length){$("stage").innerHTML='<h1 class="view">Nessun modulo attivo</h1><p class="sub">Apri la configurazione con ⚙ e attiva almeno un modulo.</p>';return;}
   index%=views.length;const name=views[index],m=state.modules[name];document.body.dataset.view=name;
-  $("stage").innerHTML=(!m.data)?errorView(titles[name],m):renderers[name](m);
+  $("stage").innerHTML=(!m.data)?errorView(titles[name]||name,m):name.startsWith("webcam_")?webcamView(m):renderers[name](m);
 }
 function rotate(){index++;show();schedule();}
 function schedule(){clearTimeout(timer);timer=setTimeout(rotate,(state?.settings.display.rotation_seconds||25)*1000);}
@@ -95,6 +102,9 @@ function buildConfig(){
   $("module-toggles").innerHTML=Object.entries(s.module_labels).map(([k,label])=>
     `<div class="toggle"><span>${esc(label)}</span><input type="checkbox" data-module="${k}" ${s.modules[k]?"checked":""}></div>`).join("");
   document.querySelectorAll("[data-module]").forEach(el=>el.onchange=()=>save({modules:{[el.dataset.module]:el.checked}}));
+  $("webcam-toggles").innerHTML=Object.entries(s.webcam_labels||{}).map(([k,label])=>
+    `<div class="toggle"><span>${esc(label)}</span><input type="checkbox" data-webcam="${k}" ${s.webcams&&s.webcams[k]?"checked":""}></div>`).join("");
+  document.querySelectorAll("[data-webcam]").forEach(el=>el.onchange=()=>save({webcams:{[el.dataset.webcam]:el.checked}}));
   $("theme").value=s.display.theme;$("rotation").value=s.display.rotation_seconds;
   $("brightness").value=s.display.brightness_percent;$("dim-start").value=s.display.night_dim_start;
   $("standby-start").value=s.display.standby_start;$("standby-end").value=s.display.standby_end;

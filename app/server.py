@@ -3,12 +3,13 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from zoneinfo import ZoneInfo
 from . import astro,network,sources
-from .config import ROOT,apply_settings,load_config,public_config,save_config
+from .config import ROOT,WEBCAMS,apply_settings,load_config,public_config,save_config
 TZ=ZoneInfo("Europe/Rome")
 SOURCES={"meteo":"Open-Meteo (modelli meteo europei)","aria":"Open-Meteo / CAMS Copernicus",
 "lago":"ARPA Lombardia, open data Regione Lombardia","fine_settimana":"Open-Meteo",
 "sole_luna":"Calcolo locale sul Raspberry","terremoti":"INGV, servizio ufficiale FDSN",
-"rete":"Misure del Raspberry in casa","pihole":"Pi-hole locale","traffico":"TomTom Traffic"}
+"rete":"Misure del Raspberry in casa","pihole":"Pi-hole locale","traffico":"TomTom Traffic",
+"webcam":"Valtline Webcam (scatti)"}
 def _git(*args,timeout=15):
     return subprocess.run(["git","-C",ROOT,*args],capture_output=True,text=True,timeout=timeout)
 def version():
@@ -57,6 +58,13 @@ def check_source(name,cfg):
             if pi and pi.get("avg_ms") is not None:
                 return True,"Rete funziona: internet %s ms, DNS %s ms, %d dispositivi visti."%(pi["avg_ms"],d["dns_ms"],len(d["devices"]))
             return False,"Internet non raggiungibile dal Raspberry in questo momento."
+        if name=="webcam":
+            selected=[k for k,v in cfg.get("webcams",{}).items() if v]
+            if not selected: return False,"Nessuna webcam selezionata nelle impostazioni."
+            req=urllib.request.Request("https://webcam.valtline.it/api/webcam/%s/latest"%WEBCAMS[selected[0]]["slug"],
+                                       headers={"User-Agent":"Lario-Wall/1.0 (uso domestico)"},method="HEAD")
+            with urllib.request.urlopen(req,timeout=10) as r: r.read(1)
+            return True,"Webcam funzionano: %d selezionate, scatti Valtline raggiungibili."%len(selected)
         if name=="pihole":
             if not (cfg["pihole"].get("host") and cfg["pihole"].get("app_password")):
                 return False,"Pi-hole non configurato sul Raspberry: nessuna richiesta fatta."
@@ -117,6 +125,12 @@ def module_state(cfg):
     add("rete",120,lambda:network.measure(cfg))
     add("pihole",300,lambda:sources.pihole(cfg))
     add("traffico",600,lambda:sources.traffic(cfg))
+    if mods.get("webcam"):
+        for cam_id,cam in WEBCAMS.items():
+            if cfg.get("webcams",{}).get(cam_id):
+                out["webcam_"+cam_id]={"data":{"name":cam["label"],
+                    "image_url":"https://webcam.valtline.it/api/webcam/%s/latest"%cam["slug"]},
+                    "updated_at":now.isoformat(),"stale":False,"error":None,"source":SOURCES["webcam"]}
     return out
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
