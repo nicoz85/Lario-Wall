@@ -26,7 +26,7 @@ def module_state(cfg):
     add("lago",1800,sources.lake)
     def weekend():
         result=[]
-        for key in ("como","argegno","valtellina"):
+        for key in ("como","valtellina"):
             p=cfg["places"][key]; w=sources.shape_weather(sources.weather(p),p)
             result.append({"place":p["name"],"days":w["days"]})
         return {"places":result}

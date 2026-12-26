@@ -80,7 +80,7 @@ function show(){
   if(!state)return; applyTheme();
   views=Object.keys(state.modules).filter(k=>state.settings.modules[k]);
   if(!views.length){$("stage").innerHTML='<h1 class="view">Nessun modulo attivo</h1><p class="sub">Apri la configurazione con ⚙ e attiva almeno un modulo.</p>';return;}
-  index%=views.length;const name=views[index],m=state.modules[name];
+  index%=views.length;const name=views[index],m=state.modules[name];document.body.dataset.view=name;
   $("stage").innerHTML=(!m.data)?errorView(titles[name],m):renderers[name](m);
 }
 function rotate(){index++;show();schedule();}

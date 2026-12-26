@@ -187,7 +187,11 @@ Schermo nero o desktop invece della dashboard:
 
 Risoluzione sbagliata o immagine tagliata:
   Menu Raspberry, Preferenze, Screen Configuration: imposta la risoluzione
-  nativa del monitor. La pagina si adatta da sola a 1920x1080 e 1280x720.
+  nativa del monitor. Per sapere che risoluzione sta usando il
+  Raspberry, in un terminale: xrandr  (la riga con * è la risoluzione attiva;
+  in alternativa guarda il menu OSD del monitor).
+  La pagina si adatta da sola alla risoluzione del monitor, anche VGA
+  vecchi 800x600, 1024x768 o 1280x1024, oltre a 1280x720 e 1920x1080.
 
 Una vista dice "Fonte non raggiungibile":
   È il comportamento voluto: niente numeri inventati. Controlla la rete

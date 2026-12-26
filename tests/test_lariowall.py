@@ -66,3 +66,13 @@ class KioskTests(unittest.TestCase):
         with open(os.path.join(root,"scripts","kiosk.sh"),encoding="utf-8") as f:
             self.assertIn("--password-store=basic",f.read())
 if __name__=="__main__": unittest.main()
+
+
+class LayoutTests(unittest.TestCase):
+    def test_weekend_places_como_sondrio_only(self):
+        from app.config import DEFAULTS
+        self.assertEqual(set(DEFAULTS["places"]), {"como", "valtellina"})
+    def test_css_adapts_to_vga(self):
+        css = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "style.css"), encoding="utf-8").read()
+        self.assertIn("vmin", css)
+        self.assertIn("max-aspect-ratio:3/2", css)

@@ -1,6 +1,6 @@
 # Lario-Wall
 
-Schermo ambiente per la saletta: un vecchio monitor collegato a un Raspberry Pi 3 B+
+Schermo ambiente per la saletta: un vecchio monitor (anche VGA 4:3/5:4: il layout si adatta alla risoluzione) collegato a un Raspberry Pi 3 B+
 mostra, in rotazione lenta e con caratteri grandi leggibili da lontano, informazioni
 su Como, il lago e la rete di casa. Niente foto, niente notizie, niente notifiche.
 
@@ -33,7 +33,7 @@ Attivi di default:
   Valmadrera Malgrate e tendenza nelle 24 ore.
   Fonte: [open data ARPA Lombardia / Regione Lombardia](https://www.dati.lombardia.it/),
   dataset «Dati sensori meteo», sensore 8386.
-- **Meteo del fine settimana** — Como, Argegno e Sondrio (Valtellina), 7 giorni.
+- **Meteo del fine settimana** — Como e Sondrio (Valtellina), 7 giorni.
   Fonte: Open-Meteo.
 - **Sole, luna e festività** — alba, tramonto, fase lunare, festività italiane
   e patroni Sant'Abbondio (31 agosto) e Sant'Ambrogio (7 dicembre).

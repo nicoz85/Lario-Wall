@@ -15,7 +15,7 @@ MODULES={
 DEFAULTS={
  "modules":{k:v["default"] for k,v in MODULES.items()},
  "display":{"theme":"automatico","rotation_seconds":25,"night_dim_start":"22:30","night_dim_end":"07:00","standby_start":"23:30","standby_end":"07:00","brightness_percent":100},
- "places":{"como":{"name":"Como","lat":45.8081,"lon":9.0852},"argegno":{"name":"Argegno","lat":45.9436,"lon":9.1228},"valtellina":{"name":"Sondrio (Valtellina)","lat":46.1709,"lon":9.8695}},
+ "places":{"como":{"name":"Como","lat":45.8081,"lon":9.0852},"valtellina":{"name":"Sondrio (Valtellina)","lat":46.1709,"lon":9.8695}},
  "earthquakes":{"min_magnitude":2.5,"radius_km":300},
  "network":{"internet_host":"1.1.1.1"},
  # Local-only secrets: never returned by the API, never in GitHub.
