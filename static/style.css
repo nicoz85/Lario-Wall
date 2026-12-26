@@ -89,3 +89,18 @@ table.lan td,table.lan th{padding:.16em .5em .16em 0}
 .lan-name em{font-style:normal;opacity:.65;font-size:.85em}
 .lan-mac{grid-column:2;font-size:.78em;opacity:.6;letter-spacing:.04em}
 @media (max-aspect-ratio:1/1){.lan-cols{grid-template-columns:1fr 1fr}}
+
+.lan-layout{display:grid;grid-template-columns:minmax(240px,34%) 1fr;gap:4vw;flex:1;min-height:0;align-items:center}
+.lan-count{font-size:clamp(90px,24vmin,190px);font-weight:800;line-height:.9}
+.lan-count-label{font-size:clamp(20px,3.4vmin,34px);opacity:.75;margin:.15em 0 .8em}
+.lan-facts{display:grid;gap:.45em;font-size:clamp(15px,2.4vmin,24px)}
+.lan-facts div{display:flex;justify-content:space-between;gap:1em;border-bottom:1px solid var(--line);padding-bottom:.35em}
+.lan-facts span{opacity:.65}
+.lan-devices-title{font-size:clamp(18px,3vmin,30px);font-weight:700;margin-bottom:.7em}
+.lan-devices-title span{opacity:.55;font-weight:400}
+.lan-chips{display:flex;flex-wrap:wrap;gap:.45em;align-content:flex-start}
+.lan-chip{border:1.5px solid var(--line);border-radius:999px;padding:.18em .65em;line-height:1.25;white-space:nowrap}
+.lan-chip-key{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+.lan-note{opacity:.65;font-size:clamp(14px,2.2vmin,21px);margin-top:1em}
+@media (max-aspect-ratio:4/5){.lan-layout{grid-template-columns:1fr;gap:2vh;align-items:start}
+.lan-count{font-size:clamp(70px,18vmin,120px)}}

@@ -55,17 +55,31 @@ const renderers={
   </div>
   ${footer("rete",m)}`;},
  lan(m){const d=m.data,devs=d.devices;
-  const half=Math.ceil(devs.length/2);
-  const col=list=>list.map(x=>`<div class="lan-row"><span class="lan-ip">${esc(x.ip)}</span><span class="lan-name">${esc(x.name||"—")}${x.role?` <em>(${esc(x.role)})</em>`:""}</span><span class="lan-mac">${esc(x.mac||"")}</span></div>`).join("");
-  const rows=Math.max(half,1);
-  const fs=Math.max(11,Math.min(26,Math.floor((window.innerHeight*0.62)/rows/1.5)));
-  return `<div class="kicker">Rete di casa · ${esc(d.subnet||"")}</div>
-  <h1 class="view cam-title">${devs.length} dispositivi attivi</h1>
-  <div class="lan-cols" style="font-size:${fs}px">
-    <div class="lan-col">${col(devs.slice(0,half))}</div>
-    <div class="lan-col">${col(devs.slice(half))}</div>
+  const named=devs.filter(x=>x.name);
+  const chips=devs.map(x=>{
+    const last=x.ip.split(".").pop();
+    const label=x.role==="router"?"router":x.role?"Raspberry":x.name?esc(x.name):"."+last;
+    const cls=x.role?"lan-chip lan-chip-key":"lan-chip";
+    return `<span class="${cls}" title="${esc(x.ip)}">${label}</span>`;}).join("");
+  const fs=devs.length<=12?30:devs.length<=24?24:devs.length<=40?19:15;
+  return `<div class="kicker">Rete di casa</div>
+  <div class="lan-layout">
+    <div class="lan-summary">
+      <div class="lan-count">${devs.length}</div>
+      <div class="lan-count-label">dispositivi attivi</div>
+      <div class="lan-facts">
+        <div><span>Rete</span><strong>${esc(d.subnet||"—")}</strong></div>
+        <div><span>Router</span><strong>${esc(d.gateway||"—")}</strong></div>
+        <div><span>Raspberry</span><strong>${esc(d.me||"—")}</strong></div>
+        <div><span>Scansione</span><strong>ogni 10 minuti</strong></div>
+      </div>
+    </div>
+    <div class="lan-devices">
+      <div class="lan-devices-title">Indirizzi sulla rete <span>${esc((d.subnet||"").replace(".0/24",".x"))}</span></div>
+      <div class="lan-chips" style="font-size:${fs}px">${chips}</div>
+      ${named.length?"":`<p class="lan-note">Il router non fornisce i nomi: mostro solo l'ultima cifra dell'indirizzo.</p>`}
+    </div>
   </div>
-  <p class="sub">Scansione ogni 10 minuti. Chi non risponde né a ping né ad ARP può non comparire.</p>
   ${footer("lan",m)}`;},
  pihole(m){const d=m.data;
   if(!d.configured)return `<div class="kicker">Pi-hole</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza host e password applicativa sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("pihole",m)}`;
