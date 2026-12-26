@@ -109,9 +109,10 @@ def scan_lan():
             if ip: alive.add(ip)
     found={d["ip"]:d for d in devices()}
     for ip in alive: found.setdefault(ip,{"ip":ip,"mac":"","interface":""})
+    mdns=mdns_names()
     result=[]
     for ip in sorted(found,key=lambda x:[int(i) for i in x.split(".")]):
-        d=found[ip]; name=d.get("name","")
+        d=found[ip]; name=mdns.get(ip) or d.get("name","")
         if not name:
             try: name=socket.gethostbyaddr(ip)[0]
             except Exception: name=""
@@ -119,3 +120,21 @@ def scan_lan():
         result.append({"ip":ip,"mac":d.get("mac",""),"name":name,"role":role,
                        "responds":ip in alive})
     return {"subnet":subnet,"devices":result,"me":me,"gateway":gw}
+
+def parse_avahi(text):
+    """avahi-browse -artp lines: =;iface;IPv4;Name;Type;Domain;Host;IP;Port;TXT"""
+    names={}
+    for line in text.splitlines():
+        p=line.split(";")
+        if len(p)>=8 and p[0]=="=" and p[2]=="IPv4":
+            ip=p[7].strip(); host=p[6].strip().removesuffix(".local")
+            label=p[3].replace("\\032"," ").strip()
+            name=host if host and not host.replace("-","").isdigit() else label
+            if ip and name and ip not in names: names[ip]=name
+    return names
+def mdns_names():
+    try:
+        out=subprocess.run(["avahi-browse","-artp"],capture_output=True,text=True,timeout=8)
+        return parse_avahi(out.stdout)
+    except Exception:
+        return {}

@@ -42,7 +42,7 @@ separata, da valutare con calma e con un backup della scheda.
 ---------------------------------
 Sempre nel terminale:
 
-  sudo apt install -y git python3 chromium
+  sudo apt install -y git python3 chromium avahi-utils
 
 - git: scarica il codice da GitHub e gli aggiornamenti.
 - python3: fa girare il piccolo server della dashboard (solo libreria
@@ -132,7 +132,10 @@ Da lì, con salvataggio immediato sul Raspberry:
   aggiuntivo): elenco dispositivi attivi con indirizzo IP, nome se il
   router lo fornisce e MAC; router e Raspberry sono etichettati.
   Chi non risponde ne' a ping ne' ad ARP puo' non comparire.
-  La scansione si ripete ogni 10 minuti, non piu' spesso.
+  La scansione si ripete ogni 10 minuti, non piu' spesso. I nomi dei
+  dispositivi si recuperano ascoltando gli annunci mDNS/Bonjour con
+  Avahi (avahi-browse); chi non si annuncia resta con la sola cifra
+  finale dell'indirizzo.
 - Webcam del lago: sezione apposita per selezionare le singole webcam
   Valtline (Como da Brunate, Sala Comacina, Lenno, Tremezzo, Varenna,
   Bellano, Colico, Domaso). Solo scatti aggiornati ogni pochi minuti

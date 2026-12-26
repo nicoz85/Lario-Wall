@@ -77,7 +77,7 @@ const renderers={
     <div class="lan-devices">
       <div class="lan-devices-title">Indirizzi sulla rete <span>${esc((d.subnet||"").replace(".0/24",".x"))}</span></div>
       <div class="lan-chips" style="font-size:${fs}px">${chips}</div>
-      ${named.length?"":`<p class="lan-note">Il router non fornisce i nomi: mostro solo l'ultima cifra dell'indirizzo.</p>`}
+      ${named.length?"":`<p class="lan-note">Nessun nome annunciato via mDNS: mostro solo l'ultima cifra dell'indirizzo.</p>`}
     </div>
   </div>
   ${footer("lan",m)}`;},

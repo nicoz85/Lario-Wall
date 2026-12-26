@@ -129,3 +129,9 @@ class LanTests(unittest.TestCase):
         self.assertIn("devices",d);self.assertIn("subnet",d)
         for dev in d["devices"]:
             self.assertIn("ip",dev);self.assertIn("mac",dev);self.assertIn("name",dev)
+
+class MdnsTests(unittest.TestCase):
+    def test_parse_avahi(self):
+        from app.network import parse_avahi
+        text="=;eth0;IPv4;TV Soggiorno;_googlecast._tcp;local;TVSoggiorno.local;192.168.1.60;8009;\"x\"\n=;eth0;IPv6;X;_http._tcp;local;x.local;fe80::1;80;\"\""
+        self.assertEqual(parse_avahi(text),{"192.168.1.60":"TVSoggiorno"})
