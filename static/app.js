@@ -75,7 +75,14 @@ const renderers={
     </div>
     <div class="lan-devices">
       <div class="lan-devices-title">Indirizzi sulla rete <span>${esc((d.subnet||"").replace(".0/24",".x"))}</span></div>
-      <div class="lan-chips" style="font-size:${fs}px">${chips}</div> bloccate</h1><p class="sub">su ${s.queries?.total??"—"} richieste DNS</p>${footer("pihole",m)}`;},
+      <div class="lan-chips" style="font-size:${fs}px">${chips}</div>
+    </div>
+  </div>
+  ${footer("lan",m)}`;},
+ pihole(m){const d=m.data;
+  if(!d.configured)return `<div class="kicker">Pi-hole</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza password applicativa sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("pihole",m)}`;
+  const s=d.summary||d;
+  return `<div class="kicker">Pi-hole</div><h1 class="view">${s.queries?.percent_blocked??"—"}% bloccate</h1><p class="sub">su ${s.queries?.total??"—"} richieste DNS</p>${footer("pihole",m)}`;},
  traffico(m){const d=m.data;
   if(!d.configured)return `<div class="kicker">Traffico TomTom</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza chiave sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("traffico",m)}`;
   return `<div class="kicker">Traffico TomTom · Cerro Maggiore → Como</div><div class="big">${d.minutes} min</div><p class="sub">${d.km} km · ritardo traffico ${d.delay_minutes} min</p>${footer("traffico",m)}`;}

@@ -129,3 +129,12 @@ class LanTests(unittest.TestCase):
         self.assertIn("devices",d);self.assertIn("subnet",d)
         for dev in d["devices"]:
             self.assertIn("ip",dev);self.assertIn("mac",dev);self.assertIn("name",dev)
+
+class RendererTests(unittest.TestCase):
+    def test_all_renderers_present(self):
+        js=(ROOT/"static/app.js").read_text()
+        for name in ["meteo","aria","lago","fine_settimana","sole_luna","terremoti","rete","lan","pihole","traffico"]:
+            self.assertIn(name+"(m){",js)
+        lan=js[js.index(" lan(m){"):js.index(" pihole(m){")]
+        self.assertNotIn("s.queries",lan)
+        self.assertIn('footer("lan",m)',lan)
