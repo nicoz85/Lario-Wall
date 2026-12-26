@@ -1,0 +1,61 @@
+import copy,os,sys,unittest
+from datetime import date,datetime,timezone
+sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from app import astro,network,sources
+from app.config import DEFAULTS,apply_settings,public_config
+
+class ConfigTests(unittest.TestCase):
+    def test_tomtom_pihole_off_by_default(self):
+        self.assertFalse(DEFAULTS["modules"]["traffico"])
+        self.assertFalse(DEFAULTS["modules"]["pihole"])
+    def test_whitelist_rejects_secrets_and_unknown(self):
+        cfg=copy.deepcopy(DEFAULTS)
+        applied=apply_settings(cfg,{"modules":{"meteo":False,"sconosciuto":True},
+            "tomtom":{"api_key":"segreto"},"display":{"theme":"viola","rotation_seconds":9999}})
+        self.assertEqual(applied,["modules.meteo"])
+        self.assertFalse(cfg["modules"]["meteo"])
+        self.assertEqual(cfg["tomtom"]["api_key"],"")
+    def test_public_config_hides_secrets(self):
+        cfg=copy.deepcopy(DEFAULTS);cfg["tomtom"]["api_key"]="abc";cfg["pihole"]["app_password"]="xyz"
+        pub=public_config(cfg)
+        self.assertNotIn("abc",str(pub));self.assertNotIn("xyz",str(pub))
+        self.assertTrue(pub["tomtom_configured"])
+    def test_valid_settings(self):
+        cfg=copy.deepcopy(DEFAULTS)
+        apply_settings(cfg,{"display":{"theme":"nero","rotation_seconds":40,"standby_start":"23:00"},
+                            "earthquakes":{"min_magnitude":3.0}})
+        self.assertEqual(cfg["display"]["theme"],"nero")
+        self.assertEqual(cfg["earthquakes"]["min_magnitude"],3.0)
+class AstroTests(unittest.TestCase):
+    def test_easter(self):
+        self.assertEqual(astro.easter(2026),date(2026,4,5))
+        self.assertEqual(astro.easter(2027),date(2027,3,28))
+    def test_patrons(self):
+        names=[n for d,n in astro.holidays(2026)]
+        self.assertTrue(any("Abbondio" in n for n in names))
+        self.assertTrue(any("Ambrogio" in n for n in names))
+    def test_moon(self):
+        m=astro.moon_phase(datetime(2026,12,26,tzinfo=timezone.utc))
+        self.assertTrue(0<=m["illumination_percent"]<=100)
+    def test_sun(self):
+        s=astro.sun_times(date(2026,12,26),45.8081,9.0852,1)
+        self.assertTrue(s["sunrise"]<"09:00");self.assertTrue(s["sunset"]>"16:00")
+class ParserTests(unittest.TestCase):
+    def test_ping(self):
+        text="5 packets transmitted, 5 received, 0% packet loss, time 4005ms\nrtt min/avg/max/mdev = 1.0/2.5/4.0/0.9 ms"
+        p=network.parse_ping(text);self.assertEqual(p["avg_ms"],2.5);self.assertEqual(p["loss_percent"],0)
+    def test_arp(self):
+        text="IP address HW type Flags HW address Mask Device\n192.168.1.2 0x1 0x2 aa:bb:cc:dd:ee:ff * eth0\n192.168.1.3 0x1 0x0 00:00:00:00:00:00 * eth0"
+        d=network.parse_arp(text);self.assertEqual(len(d),1);self.assertEqual(d[0]["ip"],"192.168.1.2")
+    def test_wireless(self):
+        text="Inter-| sta-|   Quality\n face | tus | link level noise\n wlan0: 0000   60.  -50.  -256"
+        self.assertEqual(network.parse_wireless(text)["signal_dbm"],-50)
+    def test_ingv(self):
+        text="#EventID|Time|Latitude|Longitude|Depth/Km|Author|Catalog|Contributor|ContributorID|MagType|Magnitude|MagAuthor|EventLocationName|EventType\n1|2026-12-26T00:00:00|45.9|9.1|10|INGV|C|||ML|3.1||3 km N Como (CO)|earthquake\n2|2026-12-26T01:00:00|45.9|9.1|10|INGV|C|||ML|1.0||Como|earthquake"
+        ev=sources.parse_ingv(text,{"lat":45.8081,"lon":9.0852},2.5,300)
+        self.assertEqual(len(ev),1);self.assertEqual(ev[0]["magnitude"],3.1)
+    def test_unconfigured_modules_do_not_fetch(self):
+        cfg=copy.deepcopy(DEFAULTS)
+        self.assertEqual(sources.traffic(cfg),{"configured":False})
+        self.assertEqual(sources.pihole(cfg),{"configured":False})
+if __name__=="__main__": unittest.main()

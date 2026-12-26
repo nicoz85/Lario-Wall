@@ -1,0 +1,85 @@
+import os,re,socket,subprocess,time
+def parse_ping(text):
+    m=re.search(r"(\d+) packets transmitted, (\d+) received, ([\d.]+)% packet loss",text)
+    r=re.search(r"rtt min/avg/max/mdev = ([\d.]+)/([\d.]+)/([\d.]+)/([\d.]+)",text)
+    if not m: return None
+    return {"sent":int(m.group(1)),"received":int(m.group(2)),"loss_percent":float(m.group(3)),
+            "avg_ms":float(r.group(2)) if r else None,"jitter_ms":float(r.group(4)) if r else None}
+def ping(host,count=5):
+    try:
+        out=subprocess.run(["ping","-c",str(count),"-W","2",host],capture_output=True,text=True,timeout=count*3+5)
+        return parse_ping(out.stdout+out.stderr)
+    except Exception: return None
+def gateway():
+    try:
+        for line in open("/proc/net/route"):
+            p=line.split()
+            if len(p)>2 and p[1]=="00000000":
+                raw=int(p[2],16); return ".".join(str((raw>>(8*i))&255) for i in range(4))
+    except Exception: pass
+    return None
+def dns_time(host="open-meteo.com"):
+    t=time.time()
+    try: socket.getaddrinfo(host,443); return round((time.time()-t)*1000,1)
+    except Exception: return None
+def parse_arp(text):
+    devices=[]
+    for line in text.strip().splitlines()[1:]:
+        p=line.split()
+        if len(p)>=6 and p[3]!="00:00:00:00:00:00":
+            devices.append({"ip":p[0],"mac":p[3],"interface":p[5]})
+    return devices
+def devices():
+    found={}
+    try:
+        for d in parse_arp(open("/proc/net/arp").read()): found[d["ip"]]=d
+    except Exception: pass
+    try:
+        out=subprocess.run(["ip","neigh","show"],capture_output=True,text=True,timeout=5).stdout
+        for line in out.splitlines():
+            m=re.match(r"(\d+\.\d+\.\d+\.\d+) dev (\S+).*lladdr ([0-9a-f:]{17})",line)
+            if m: found[m.group(1)]={"ip":m.group(1),"mac":m.group(3),"interface":m.group(2)}
+    except Exception: pass
+    result=[]
+    for d in sorted(found.values(),key=lambda x:[int(i) for i in x["ip"].split(".")]):
+        name=""
+        try: name=socket.gethostbyaddr(d["ip"])[0]
+        except Exception: pass
+        result.append({**d,"name":name})
+    return result
+def parse_wireless(text):
+    for line in text.splitlines()[2:]:
+        p=line.split()
+        if len(p)>=4:
+            try: return {"interface":p[0].rstrip(":"),"signal_dbm":float(p[3].rstrip("."))}
+            except ValueError: pass
+    return None
+def wifi():
+    try: return parse_wireless(open("/proc/net/wireless").read())
+    except Exception: return None
+def interface_traffic():
+    out=[]
+    try:
+        for line in open("/proc/net/dev").read().splitlines()[2:]:
+            name,rest=line.split(":",1); p=rest.split()
+            if name.strip()!="lo": out.append({"interface":name.strip(),"rx_mb":round(int(p[0])/1048576,1),"tx_mb":round(int(p[8])/1048576,1)})
+    except Exception: pass
+    return out
+def health():
+    h={}
+    try: h["load_1m"]=round(os.getloadavg()[0],2)
+    except Exception: pass
+    try: h["uptime_hours"]=round(float(open("/proc/uptime").read().split()[0])/3600,1)
+    except Exception: pass
+    try: h["temp_c"]=round(int(open("/sys/class/thermal/thermal_zone0/temp").read())/1000,1)
+    except Exception: pass
+    try:
+        s=os.statvfs("/"); h["disk_free_gb"]=round(s.f_bavail*s.f_frsize/1073741824,1)
+    except Exception: pass
+    return h
+def measure(cfg):
+    gw=gateway()
+    return {"gateway":gw,"ping_gateway":ping(gw) if gw else None,
+            "ping_internet":ping(cfg["network"].get("internet_host","1.1.1.1")),
+            "dns_ms":dns_time(),"devices":devices(),"wifi":wifi(),
+            "interfaces":interface_traffic(),"health":health()}

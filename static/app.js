@@ -1,0 +1,116 @@
+"use strict";
+let state=null,views=[],index=0,timer=null,standbyUntil=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"—").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtTime=iso=>iso?new Date(iso).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"—";
+const fmtDay=iso=>new Date(iso+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
+function footer(name,m){
+  const dots=views.map((v,i)=>i===index?"●":"○").join("");
+  const stale=m&&m.stale?' <span class="warn">dati salvati, fonte non raggiungibile ora</span>':"";
+  return `<div class="footer"><span>Fonte: ${esc(m?m.source:"")} · aggiornato ${fmtTime(m&&m.updated_at)}${stale}</span><span class="dots">${dots}</span></div>`;
+}
+function errorView(title,m){
+  return `<div class="kicker">Lario-Wall</div><h1 class="view">${title}</h1>
+  <p class="sub warn">${esc(m.error||"Dati non disponibili per ora.")}</p>${footer(title,m)}`;
+}
+const renderers={
+ meteo(m){const d=m.data,now=new Date();
+  return `<div class="kicker">Como · ${now.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})}</div>
+  <div class="clock">${now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}</div>
+  <p class="sub">${d.temp}° ${esc(d.label)} · percepita ${d.feels}° · vento ${d.wind_kmh} km/h, raffiche ${d.gusts_kmh}</p>
+  <div class="grid">${d.days.slice(1,5).map(x=>`<div class="card"><div class="label">${fmtDay(x.date)}</div>
+    <div class="value">${x.min}° / ${x.max}°</div><div class="note">${esc(x.label)} · pioggia ${x.rain_probability??"—"}%</div></div>`).join("")}</div>${footer("meteo",m)}`;},
+ aria(m){const d=m.data,pollen=Object.entries(d.pollen||{});
+  return `<div class="kicker">Aria a Como</div><h1 class="view">${esc(d.aqi_label)}</h1>
+  <p class="sub">Indice europeo AQI ${d.aqi??"—"} · PM2.5 ${d.pm2_5??"—"} · PM10 ${d.pm10??"—"} µg/m³ · UV ${d.uv??"—"}</p>
+  <div class="grid">${pollen.length?pollen.map(([k,v])=>`<div class="card"><div class="label">Polline ${esc(k)}</div><div class="value">${v}</div><div class="note">grani/m³</div></div>`).join(""):'<div class="card"><div class="note">Pollini non in stagione o non disponibili.</div></div>'}</div>${footer("aria",m)}`;},
+ lago(m){const d=m.data,trend=d.trend_24h_cm;
+  return `<div class="kicker">Lago di Como · ${esc(d.station)}</div><div class="big">${d.level_cm} cm</div>
+  <p class="sub">sullo zero idrometrico${trend===null?"":` · ${trend>0?"sale":trend<0?"scende":"stabile"} ${Math.abs(trend)} cm in 24 ore`}</p>
+  <p class="sub">Lettura delle ${fmtTime(d.reading_time_utc+"Z")}</p>${footer("lago",m)}`;},
+ fine_settimana(m){const places=m.data.places;
+  const rows=places[0].days.slice(0,7).map((day,i)=>`<tr><td>${fmtDay(day.date)}</td>${places.map(p=>{const x=p.days[i];return `<td>${x.min}°/${x.max}° ${esc(x.label)}</td>`;}).join("")}</tr>`).join("");
+  return `<div class="kicker">Prossimi giorni</div><h1 class="view">Lago e Valtellina</h1>
+  <table><tr><th></th>${places.map(p=>`<th>${esc(p.place)}</th>`).join("")}</tr>${rows}</table>${footer("fine_settimana",m)}`;},
+ sole_luna(m){const d=m.data;
+  return `<div class="kicker">Sole, luna e festività</div>
+  <div class="grid">
+   <div class="card"><div class="label">Alba / tramonto a Como</div><div class="value">${d.sun.sunrise} / ${d.sun.sunset}</div></div>
+   <div class="card"><div class="label">${esc(d.moon.name)}</div><div class="value">${d.moon.illumination_percent}%</div><div class="note">illuminazione · età ${d.moon.age_days} giorni</div></div>
+   <div class="card"><div class="label">Prossime festività</div>${d.holidays.map(h=>`<div class="note">${fmtDay(h.date)} — ${esc(h.name)}${h.days===0?" (oggi)":h.days===1?" (domani)":` (tra ${h.days} giorni)`}</div>`).join("")}</div>
+  </div>${footer("sole_luna",m)}`;},
+ terremoti(m){const d=m.data;
+  const body=d.events.length?d.events.map(e=>`<p class="sub">M ${e.magnitude} · ${esc(e.place)} · ${e.distance_km} km da Como · ${fmtTime(e.time_utc)}</p>`).join("")
+    :`<p class="sub">Nessun terremoto di magnitudo ${d.min_magnitude} o più entro ${d.radius_km} km da Como negli ultimi eventi INGV.</p>`;
+  return `<div class="kicker">Terremoti INGV</div><h1 class="view">Vicino a Como</h1>${body}${footer("terremoti",m)}`;},
+ rete(m){const d=m.data,pg=d.ping_gateway,pi=d.ping_internet,h=d.health||{};
+  const card=(label,value,note)=>`<div class="card"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`;
+  return `<div class="kicker">Casa e rete · misure del Raspberry</div><h1 class="view">${d.devices.length} dispositivi visti</h1>
+  <div class="grid">
+   ${card("Latenza router",pg&&pg.avg_ms!==null?pg.avg_ms+" ms":"—",pg?`persi ${pg.loss_percent}% · jitter ${pg.jitter_ms??"—"} ms`:"gateway non trovato")}
+   ${card("Latenza internet",pi&&pi.avg_ms!==null?pi.avg_ms+" ms":"—",pi?`persi ${pi.loss_percent}% · jitter ${pi.jitter_ms??"—"} ms`:"non raggiungibile")}
+   ${card("DNS",d.dns_ms!==null?d.dns_ms+" ms":"—","tempo di risposta")}
+   ${card("Raspberry",h.temp_c!==undefined?h.temp_c+"°C":"—",`carico ${h.load_1m??"—"} · acceso da ${h.uptime_hours??"—"} ore · disco libero ${h.disk_free_gb??"—"} GB`)}
+   ${d.wifi?card("Segnale Wi-Fi",d.wifi.signal_dbm+" dBm",esc(d.wifi.interface)):""}
+  </div>
+  <p class="sub">${d.devices.slice(0,10).map(x=>esc(x.name||x.ip)).join(" · ")}</p>${footer("rete",m)}`;},
+ pihole(m){const d=m.data;
+  if(!d.configured)return `<div class="kicker">Pi-hole</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza host e password applicativa sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("pihole",m)}`;
+  const s=d.summary||{};
+  return `<div class="kicker">Pi-hole locale</div><h1 class="view">${s.queries?.blocked??"—"} bloccate</h1><p class="sub">su ${s.queries?.total??"—"} richieste DNS</p>${footer("pihole",m)}`;},
+ traffico(m){const d=m.data;
+  if(!d.configured)return `<div class="kicker">Traffico TomTom</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza chiave sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("traffico",m)}`;
+  return `<div class="kicker">Traffico TomTom · Cerro Maggiore → Como</div><div class="big">${d.minutes} min</div><p class="sub">${d.km} km · ritardo traffico ${d.delay_minutes} min</p>${footer("traffico",m)}`;}
+};
+const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e luna",terremoti:"Terremoti",rete:"Rete",pihole:"Pi-hole",traffico:"Traffico"};
+function applyTheme(){
+  const s=state.settings.display,h=new Date().getHours();
+  const night=h>=22||h<7;
+  document.body.classList.toggle("eink",s.theme==="eink"||(s.theme==="automatico"&&!night));
+  document.body.style.filter=`brightness(${s.brightness_percent}%)`;
+  const now=new Date(),mins=now.getHours()*60+now.getMinutes();
+  const toMin=t=>{const[a,b]=t.split(":").map(Number);return a*60+b;};
+  const inRange=(a,b)=>a<=b?mins>=a&&mins<b:mins>=a||mins<b;
+  document.body.classList.toggle("dim",inRange(toMin(s.night_dim_start),toMin(s.night_dim_end)));
+  const standby=inRange(toMin(s.standby_start),toMin(s.standby_end))&&Date.now()>standbyUntil;
+  $("standby").hidden=!standby;
+  $("standby-clock").textContent=now.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+}
+function show(){
+  if(!state)return; applyTheme();
+  views=Object.keys(state.modules).filter(k=>state.settings.modules[k]);
+  if(!views.length){$("stage").innerHTML='<h1 class="view">Nessun modulo attivo</h1><p class="sub">Apri la configurazione con ⚙ e attiva almeno un modulo.</p>';return;}
+  index%=views.length;const name=views[index],m=state.modules[name];
+  $("stage").innerHTML=(!m.data)?errorView(titles[name],m):renderers[name](m);
+}
+function rotate(){index++;show();schedule();}
+function schedule(){clearTimeout(timer);timer=setTimeout(rotate,(state?.settings.display.rotation_seconds||25)*1000);}
+async function load(){
+  try{state=await(await fetch("/api/state")).json();show();}
+  catch(e){$("stage").innerHTML='<h1 class="view">Lario-Wall non risponde</h1><p class="sub warn">Il programma sul Raspberry non è raggiungibile: riprovo tra poco.</p>';}
+}
+async function save(payload){await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});await load();buildConfig();}
+function buildConfig(){
+  const s=state.settings;
+  $("module-toggles").innerHTML=Object.entries(s.module_labels).map(([k,label])=>
+    `<div class="toggle"><span>${esc(label)}</span><input type="checkbox" data-module="${k}" ${s.modules[k]?"checked":""}></div>`).join("");
+  document.querySelectorAll("[data-module]").forEach(el=>el.onchange=()=>save({modules:{[el.dataset.module]:el.checked}}));
+  $("theme").value=s.display.theme;$("rotation").value=s.display.rotation_seconds;
+  $("brightness").value=s.display.brightness_percent;$("dim-start").value=s.display.night_dim_start;
+  $("standby-start").value=s.display.standby_start;$("standby-end").value=s.display.standby_end;
+  $("quake-mag").value=s.earthquakes.min_magnitude;$("version").textContent=state.version;
+  $("secret-state").textContent=`Pi-hole: ${s.pihole_configured?"configurato sul Raspberry":"non configurato"} · TomTom: ${s.tomtom_configured?"configurato sul Raspberry":"non configurato"} (valori mai mostrati)`;
+}
+$("config-btn").onclick=()=>{buildConfig();$("config").hidden=false;clearTimeout(timer);};
+$("config-close").onclick=()=>{$("config").hidden=true;show();schedule();};
+$("theme").onchange=e=>save({display:{theme:e.target.value}});
+$("rotation").onchange=e=>save({display:{rotation_seconds:Number(e.target.value)}});
+$("brightness").onchange=e=>save({display:{brightness_percent:Number(e.target.value)}});
+$("dim-start").onchange=e=>save({display:{night_dim_start:e.target.value}});
+$("standby-start").onchange=e=>save({display:{standby_start:e.target.value}});
+$("standby-end").onchange=e=>save({display:{standby_end:e.target.value}});
+$("quake-mag").onchange=e=>save({earthquakes:{min_magnitude:Number(e.target.value)}});
+document.addEventListener("keydown",e=>{standbyUntil=Date.now()+5*60000;if(e.key==="ArrowRight")rotate();if(e.key==="ArrowLeft"){index=(index-1+views.length)%views.length;show();schedule();}});
+document.addEventListener("mousemove",()=>{standbyUntil=Date.now()+5*60000;applyTheme();});
+if(location.pathname==="/config")setTimeout(()=>$("config-btn").click(),800);
+load().then(schedule);setInterval(load,120000);setInterval(()=>{if(views[index]==="meteo")show();applyTheme();},20000);

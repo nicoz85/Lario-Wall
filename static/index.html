@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lario-Wall</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main id="stage"></main>
+<div id="standby" hidden><div id="standby-clock"></div><p>tocca un tasto o muovi il mouse per riaccendere</p></div>
+<button id="config-btn" title="Configurazione">⚙</button>
+<section id="config" hidden>
+  <h1>Configurazione Lario-Wall</h1>
+  <p class="muted">Le modifiche si salvano subito sul Raspberry. Chiavi e password non si vedono mai qui.</p>
+  <h2>Moduli in rotazione</h2><div id="module-toggles"></div>
+  <h2>Aspetto e rotazione</h2>
+  <label>Sfondo
+    <select id="theme"><option value="automatico">Automatico</option><option value="eink">E-ink grigio</option><option value="nero">Nero</option></select>
+  </label>
+  <label>Secondi per vista <input id="rotation" type="number" min="8" max="300" step="1"></label>
+  <label>Luminosità (%) <input id="brightness" type="number" min="20" max="100" step="5"></label>
+  <label>Attenuazione serale dalle <input id="dim-start" type="time"></label>
+  <label>Standby notturno dalle <input id="standby-start" type="time"></label>
+  <label>Riaccensione alle <input id="standby-end" type="time"></label>
+  <h2>Terremoti</h2>
+  <label>Magnitudo minima <input id="quake-mag" type="number" min="0" max="7" step="0.5"></label>
+  <p id="secret-state" class="muted"></p>
+  <p class="muted">Versione installata: <span id="version"></span></p>
+  <button id="config-close">Chiudi e torna alle viste</button>
+</section>
+<script src="/app.js"></script>
+</body></html>

@@ -1,0 +1,71 @@
+import copy, json, os
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFIG_PATH=os.path.join(ROOT,"config.json")
+MODULES={
+ "meteo":{"label":"Como ora: orologio e meteo","default":True},
+ "aria":{"label":"Aria, pollini e UV","default":True},
+ "lago":{"label":"Livello del lago di Como","default":True},
+ "fine_settimana":{"label":"Meteo del fine settimana","default":True},
+ "sole_luna":{"label":"Sole, luna e festività","default":True},
+ "terremoti":{"label":"Terremoti INGV sopra soglia","default":True},
+ "rete":{"label":"Casa e rete (misure del Raspberry)","default":True},
+ "pihole":{"label":"Pi-hole (spento per ora)","default":False},
+ "traffico":{"label":"Traffico TomTom (spento per ora)","default":False},
+}
+DEFAULTS={
+ "modules":{k:v["default"] for k,v in MODULES.items()},
+ "display":{"theme":"automatico","rotation_seconds":25,"night_dim_start":"22:30","night_dim_end":"07:00","standby_start":"23:30","standby_end":"07:00","brightness_percent":100},
+ "places":{"como":{"name":"Como","lat":45.8081,"lon":9.0852},"argegno":{"name":"Argegno","lat":45.9436,"lon":9.1228},"valtellina":{"name":"Sondrio (Valtellina)","lat":46.1709,"lon":9.8695}},
+ "earthquakes":{"min_magnitude":2.5,"radius_km":300},
+ "network":{"internet_host":"1.1.1.1"},
+ # Local-only secrets: never returned by the API, never in GitHub.
+ "pihole":{"host":"","app_password":""},
+ "tomtom":{"api_key":"","from_lat":45.5978,"from_lon":8.9652,"to_lat":45.8081,"to_lon":9.0852},
+}
+def _merge(base,over):
+    out=copy.deepcopy(base)
+    if isinstance(over,dict):
+        for k,v in over.items():
+            if k in out and isinstance(out[k],dict) and isinstance(v,dict): out[k]=_merge(out[k],v)
+            elif k in out: out[k]=v
+    return out
+def load_config(path=CONFIG_PATH):
+    try:
+        with open(path,encoding="utf-8") as f: return _merge(DEFAULTS,json.load(f))
+    except Exception: return copy.deepcopy(DEFAULTS)
+def save_config(cfg,path=CONFIG_PATH):
+    tmp=path+".tmp"
+    with open(tmp,"w",encoding="utf-8") as f: json.dump(cfg,f,ensure_ascii=False,indent=2)
+    os.replace(tmp,path)
+    try: os.chmod(path,0o600)
+    except OSError: pass
+def public_config(cfg):
+    return {"modules":dict(cfg["modules"]),"display":dict(cfg["display"]),
+            "earthquakes":dict(cfg["earthquakes"]),
+            "module_labels":{k:v["label"] for k,v in MODULES.items()},
+            "pihole_configured":bool(cfg["pihole"].get("host") and cfg["pihole"].get("app_password")),
+            "tomtom_configured":bool(cfg["tomtom"].get("api_key"))}
+def apply_settings(cfg,payload):
+    """Closed whitelist. Returns list of applied keys; secrets are not settable here."""
+    applied=[]
+    if not isinstance(payload,dict): return applied
+    mods=payload.get("modules")
+    if isinstance(mods,dict):
+        for k,v in mods.items():
+            if k in MODULES and isinstance(v,bool): cfg["modules"][k]=v; applied.append("modules."+k)
+    disp=payload.get("display")
+    if isinstance(disp,dict):
+        if disp.get("theme") in ("automatico","eink","nero"): cfg["display"]["theme"]=disp["theme"]; applied.append("display.theme")
+        for key,lo,hi in (("rotation_seconds",8,300),("brightness_percent",20,100)):
+            v=disp.get(key)
+            if isinstance(v,(int,float)) and not isinstance(v,bool) and lo<=v<=hi:
+                cfg["display"][key]=int(v); applied.append("display."+key)
+        for key in ("night_dim_start","night_dim_end","standby_start","standby_end"):
+            v=disp.get(key)
+            if isinstance(v,str) and len(v)==5 and v[2]==":" and v[:2].isdigit() and v[3:].isdigit() and int(v[:2])<24 and int(v[3:])<60:
+                cfg["display"][key]=v; applied.append("display."+key)
+    eq=payload.get("earthquakes")
+    if isinstance(eq,dict):
+        v=eq.get("min_magnitude")
+        if isinstance(v,(int,float)) and 0<=v<=7: cfg["earthquakes"]["min_magnitude"]=float(v); applied.append("earthquakes.min_magnitude")
+    return applied

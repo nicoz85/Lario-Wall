@@ -1,0 +1,9 @@
+{
+  "modules": {"meteo": true, "aria": true, "lago": true, "fine_settimana": true,
+              "sole_luna": true, "terremoti": true, "rete": true,
+              "pihole": false, "traffico": false},
+  "display": {"theme": "automatico", "rotation_seconds": 25, "brightness_percent": 100,
+              "night_dim_start": "22:30", "night_dim_end": "07:00",
+              "standby_start": "23:30", "standby_end": "07:00"},
+  "earthquakes": {"min_magnitude": 2.5, "radius_km": 300}
+}

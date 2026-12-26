@@ -1,1 +1,83 @@
 # Lario-Wall
+
+Schermo ambiente per la saletta: un vecchio monitor collegato a un Raspberry Pi 3 B+
+mostra, in rotazione lenta e con caratteri grandi leggibili da lontano, informazioni
+su Como, il lago e la rete di casa. Niente foto, niente notizie, niente notifiche.
+
+Stessa impostazione di Dashboard-RPi: un piccolo server Python (solo libreria
+standard) sul Raspberry e una pagina HTML/CSS/JavaScript a tutto schermo in
+Chromium kiosk. Il codice sta su GitHub; configurazione, dati locali e segreti
+restano solo sul Raspberry e non vengono mai pubblicati.
+
+## Regola sulle fonti
+
+Solo fonti ufficiali o misure fatte in casa. Niente feed non ufficiali e niente
+scraping fragile: se un dato non ha una fonte seria e stabile, non va sullo
+schermo. Ogni vista dichiara fonte e ora dell'ultimo aggiornamento; se una fonte
+non risponde, la vista lo dice in parole semplici e segnala i dati salvati come
+tali, senza spacciarli per freschi.
+
+## Moduli
+
+Ogni modulo si attiva e disattiva dalla pagina di configurazione (pulsante ⚙
+in alto a destra, oppure tasto destro del mouse non serve: basta il mouse).
+Un modulo disattivato non viene proprio interrogato.
+
+Attivi di default:
+
+- **Como ora** — orologio, data, meteo attuale e prossimi giorni.
+  Fonte: [Open-Meteo](https://open-meteo.com/), modelli meteo europei.
+- **Aria, pollini e UV** — indice europeo AQI, PM2.5, PM10, ozono, UV, pollini.
+  Fonte: Open-Meteo / CAMS Copernicus.
+- **Livello del lago di Como** — centimetri sullo zero idrometrico di
+  Valmadrera Malgrate e tendenza nelle 24 ore.
+  Fonte: [open data ARPA Lombardia / Regione Lombardia](https://www.dati.lombardia.it/),
+  dataset «Dati sensori meteo», sensore 8386.
+- **Meteo del fine settimana** — Como, Argegno e Sondrio (Valtellina), 7 giorni.
+  Fonte: Open-Meteo.
+- **Sole, luna e festività** — alba, tramonto, fase lunare, festività italiane
+  e patroni Sant'Abbondio (31 agosto) e Sant'Ambrogio (7 dicembre).
+  Calcolo locale sul Raspberry, nessuna rete.
+- **Terremoti INGV** — solo eventi sopra la magnitudo scelta (default 2.5)
+  entro 300 km da Como, con distanza.
+  Fonte: [INGV, servizio ufficiale FDSN](https://webservices.ingv.it/).
+- **Casa e rete** — dispositivi visti sulla rete locale, latenza e pacchetti
+  persi verso router e internet, tempo DNS, segnale Wi-Fi se presente, salute
+  del Raspberry (temperatura, carico, disco). Misure del Raspberry stesso.
+
+Spenti di default, fuori dalla rotazione finché non li attivi tu:
+
+- **Pi-hole** — statistiche del Pi-hole locale via API. Richiede host e
+  password applicativa salvati solo sul Raspberry.
+- **Traffico TomTom** — tempo di percorrenza Cerro Maggiore → Como col traffico.
+  Richiede la chiave TomTom salvata solo sul Raspberry.
+
+Lo speed test non è incluso: non esiste un metodo affidabile senza chiave e
+con la sola libreria standard, e farlo in continuo falserebbe le misure di
+latenza. Latenza, jitter, pacchetti persi e DNS danno già il quadro della linea.
+
+## Configurazione
+
+Dalla pagina ⚙: moduli singoli on/off, sfondo (Automatico / E-ink grigio /
+Nero, mai bianco luminoso), secondi per vista, luminosità, attenuazione serale,
+standby notturno con risveglio a mouse o tasto, magnitudo minima terremoti e
+versione installata. Le modifiche si salvano subito in `config.json` sul
+Raspberry, con una lista chiusa di impostazioni consentite: chiavi e password
+non passano mai dalla pagina e non vengono mai mostrate.
+
+Il server ascolta solo su `127.0.0.1`: la configurazione si fa dal Raspberry
+con tastiera e mouse temporanei. Non è raggiungibile dalla rete di casa, di
+proposito: niente PIN da gestire e nessuna superficie esposta.
+
+## Installazione e aggiornamento
+
+Vedi **INSTALLAZIONE.txt**: requisiti, installazione di base (aggiornamento del
+sistema, git, Python, Chromium), primo avvio, configurazione, attivazione
+futura di Pi-hole e TomTom, aggiornamento che preserva configurazione e dati,
+controllo di salute e risoluzione dei problemi.
+
+## Privacy
+
+Indirizzi e nomi dei dispositivi di casa, chiavi e password restano sul
+Raspberry in `config.json` e `data/`, esclusi da Git. Nel repository pubblico
+c'è solo il codice, con coordinate generiche di Como centro.

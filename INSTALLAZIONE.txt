@@ -1,0 +1,198 @@
+LARIO-WALL - INSTALLAZIONE SUL RASPBERRY PI
+============================================
+
+Schermo ambiente per la saletta: monitor collegato al Raspberry, viste in
+rotazione lenta su Como, il lago e la rete di casa. Solo fonti ufficiali o
+misure fatte in casa. Niente foto.
+
+Queste istruzioni vanno tenute aggiornate a ogni modifica del progetto:
+installazione di base, primo avvio, configurazione, aggiornamento e
+risoluzione dei problemi stanno sempre qui.
+
+Nota sulla tastiera: nessun comando qui sotto richiede il carattere tilde.
+Per andare nella cartella personale basta scrivere cd e premere Invio.
+
+
+REQUISITI
+---------
+- Raspberry Pi 3 B+ o superiore, con Raspberry Pi OS (Bookworm o successivo)
+  con desktop, avvio automatico al desktop attivo.
+- Monitor collegato in HDMI, alimentatore adeguato (5V 2.5A per il Pi 3 B+).
+- Rete di casa (cavo o Wi-Fi) con accesso a internet per meteo, aria, lago
+  e terremoti. Senza internet le viste lo dichiarano e mostrano gli ultimi
+  dati salvati, segnalati come tali.
+- Tastiera e mouse temporanei per installazione e configurazione. Dopo,
+  lo schermo vive da solo; mouse o un tasto servono solo per risvegliarlo
+  dallo standby notturno e per aprire la configurazione.
+
+
+1. AGGIORNARE IL SISTEMA (nella stessa versione)
+-------------------------------------------------
+Apri un terminale sul Raspberry e scrivi, uno alla volta:
+
+  sudo apt update
+  sudo apt full-upgrade -y
+
+Questo aggiorna i pacchetti dentro la versione attuale di Raspberry Pi OS.
+Non è un passaggio a una nuova versione maggiore: quello è una decisione
+separata, da valutare con calma e con un backup della scheda.
+
+
+2. INSTALLARE I PROGRAMMI DI BASE
+---------------------------------
+Sempre nel terminale:
+
+  sudo apt install -y git python3 chromium
+
+- git: scarica il codice da GitHub e gli aggiornamenti.
+- python3: fa girare il piccolo server della dashboard (solo libreria
+  standard, nessun pacchetto aggiuntivo da installare con pip).
+- chromium: mostra la pagina a tutto schermo in modalità kiosk.
+  Su Raspberry Pi OS Bookworm il pacchetto si chiama "chromium".
+
+Verifica che ci siano:
+
+  git --version
+  python3 --version
+  chromium --version
+
+
+3. SCARICARE LARIO-WALL
+-----------------------
+  cd
+  git clone https://github.com/nicoz85/Lario-Wall.git
+  cd Lario-Wall
+
+Il repository è pubblico: non servono password né chiavi per scaricarlo.
+
+
+4. INSTALLARE
+-------------
+  ./scripts/install.sh
+
+Lo script:
+- crea config.json dai valori di default, se non esiste già (permessi 600);
+- installa e avvia il servizio utente "lariowall" (parte da solo a ogni
+  accensione, si riavvia da solo se cade);
+- crea sul desktop i collegamenti "Lario-Wall" e "Aggiorna Lario-Wall";
+- prova a disattivare lo spegnimento automatico dello schermo per la
+  sessione corrente (attenuazione serale e standby notturno li gestisce
+  la pagina, con gli orari che scegli tu).
+
+Se lo schermo si spegne comunque dopo qualche minuto, disattiva lo
+spegnimento in: menu Raspberry, Preferenze, Configurazione Raspberry Pi,
+Display, Screen Blanking: Disabilita. Poi riavvia.
+
+
+5. PRIMO AVVIO E CONTROLLO DI SALUTE
+------------------------------------
+Apri il collegamento "Lario-Wall" sul desktop: Chromium parte a tutto
+schermo (profilo dedicato, anche se Chromium è già aperto in un'altra
+finestra) e le viste iniziano a ruotare.
+
+Controllo di salute dal terminale:
+
+  curl http://127.0.0.1:8766/api/health
+
+Risposta attesa: {"ok": true, "version": "..."} con la versione installata.
+La stessa versione si legge nella pagina di configurazione, in fondo:
+serve a capire se un aggiornamento è arrivato davvero.
+
+Per uscire dal kiosk: Alt+F4, oppure tasto Esc tenuto premuto non basta in
+kiosk: usa Alt+F4 con la tastiera temporanea.
+
+
+6. CONFIGURAZIONE E MODULI
+--------------------------
+Pulsante con l'ingranaggio in alto a destra sullo schermo (col mouse).
+Da lì, con salvataggio immediato sul Raspberry:
+
+- Moduli singoli on/off: Como ora, Aria/pollini/UV, Livello del lago,
+  Fine settimana, Sole/luna/festività, Terremoti INGV, Casa e rete,
+  Pi-hole, Traffico TomTom. Un modulo spento non viene proprio
+  interrogato e non entra in rotazione.
+- Sfondo: Automatico (grigio e-ink di giorno, nero di notte), E-ink
+  grigio sempre, Nero sempre. Mai bianco luminoso.
+- Secondi per vista, luminosità, attenuazione serale, standby notturno
+  e ora di riaccensione. In standby lo schermo è nero con l'orologio
+  tenue; mouse o un tasto lo risvegliano per 5 minuti.
+- Magnitudo minima dei terremoti mostrati.
+- Frecce sinistra/destra della tastiera cambiano vista a mano.
+
+Pi-hole e TomTom sono SPENTI di default e fuori dalla rotazione, come
+deciso. La configurazione si fa solo dal Raspberry: il server ascolta
+solo su 127.0.0.1 e non è raggiungibile dagli altri dispositivi di casa,
+di proposito.
+
+
+7. ATTIVARE PI-HOLE E TOMTOM IN FUTURO (opzionale)
+--------------------------------------------------
+Chiavi e password vanno solo sul Raspberry, mai in chat e mai su GitHub.
+Dalla cartella del progetto:
+
+  cd
+  cd Lario-Wall
+  python3 scripts/set-secret.py tomtom
+  python3 scripts/set-secret.py pihole
+
+Lo script chiede i valori senza mostrarli mentre scrivi e li salva in
+config.json con permessi 600. Per Pi-hole serve una password applicativa:
+nell'interfaccia Pi-hole, Settings, Web interface/API, App password.
+Poi attiva il modulo dalla pagina di configurazione. Se attivi un modulo
+senza averlo configurato, la vista lo dichiara e non fa nessuna richiesta.
+I valori non vengono mai mostrati nella pagina di configurazione: si vede
+solo "configurato" o "non configurato".
+
+
+8. AGGIORNARE
+-------------
+Dal collegamento "Aggiorna Lario-Wall" sul desktop, oppure:
+
+  cd
+  cd Lario-Wall
+  ./scripts/update.sh
+
+Scarica l'ultima versione da GitHub e riavvia il servizio.
+config.json e la cartella data/ restano intatti: sono esclusi da Git.
+Dopo l'aggiornamento, riapri il collegamento "Lario-Wall" e controlla la
+versione in fondo alla pagina di configurazione.
+
+
+9. PROBLEMI COMUNI
+------------------
+Schermo nero o desktop invece della dashboard:
+  Controlla il servizio con: systemctl --user status lariowall
+  Se è fermo: systemctl --user restart lariowall
+  Poi riapri il collegamento "Lario-Wall" sul desktop.
+
+Risoluzione sbagliata o immagine tagliata:
+  Menu Raspberry, Preferenze, Screen Configuration: imposta la risoluzione
+  nativa del monitor. La pagina si adatta da sola a 1920x1080 e 1280x720.
+
+Una vista dice "Fonte non raggiungibile":
+  È il comportamento voluto: niente numeri inventati. Controlla la rete
+  del Raspberry; la vista riprova da sola e intanto segnala gli ultimi
+  dati salvati come tali. Ogni vista mostra fonte e ora di aggiornamento.
+
+Nessun dispositivo nella vista rete:
+  La lista viene dalla tabella ARP e dai vicini di rete visti dal
+  Raspberry: compaiono i dispositivi che hanno parlato di recente.
+  È una misura best-effort, non un inventario garantito.
+
+Il monitor si spegne da solo:
+  Vedi il punto 4, Screen Blanking. Attenuazione e standby della pagina
+  sono un'altra cosa e si regolano dalla configurazione.
+
+Chromium non trovato:
+  Ripeti il punto 2. Su versioni molto vecchie di Raspberry Pi OS il
+  pacchetto poteva chiamarsi chromium-browser; lo script di avvio cerca
+  entrambi i nomi.
+
+
+10. FERMARE O RIMUOVERE
+-----------------------
+Fermare il servizio:        systemctl --user stop lariowall
+Disattivarlo all'avvio:     systemctl --user disable lariowall
+Rimuovere tutto: cancella la cartella Lario-Wall nella home e i due
+collegamenti sul desktop. config.json con eventuali chiavi sta dentro
+quella cartella: cancellandola spariscono anche i segreti locali.
