@@ -111,6 +111,17 @@ def dhcp_server():
             if m: return m[-1]
     return None
 
+def dns_servers():
+    """DNS servers actually in use, from /etc/resolv.conf."""
+    servers=[]
+    try:
+        for line in open("/etc/resolv.conf",errors="ignore"):
+            parts=line.split()
+            if len(parts)>=2 and parts[0]=="nameserver" and parts[1] not in servers:
+                servers.append(parts[1])
+    except OSError: pass
+    return servers
+
 def scan_lan():
     """Active scan of the local /24: parallel ping sweep, then ARP table.
     No extra packages needed. Devices that ignore ping but answer ARP
@@ -140,4 +151,4 @@ def scan_lan():
         role="questo Raspberry" if ip==me else "router" if ip==gw else ""
         result.append({"ip":ip,"mac":d.get("mac",""),"name":name,"role":role,
                        "responds":ip in alive})
-    return {"subnet":subnet,"devices":result,"me":me,"gateway":gw,"dhcp":dhcp_server()}
+    return {"subnet":subnet,"devices":result,"me":me,"gateway":gw,"dhcp":dhcp_server(),"dns":dns_servers()}

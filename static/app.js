@@ -70,6 +70,8 @@ const renderers={
         <div><span>Rete</span><strong>${esc(d.subnet||"—")}</strong></div>
         <div><span>Router</span><strong>${esc(d.gateway||"—")}</strong></div>
         <div><span>Server DHCP</span><strong>${esc(d.dhcp||"non rilevato")}</strong></div>
+        <div><span>Raspberry</span><strong>${esc(d.me||"—")}</strong></div>
+        <div><span>DNS</span><strong>${esc((d.dns||[]).join(", ")||"—")}</strong></div>
         <div><span>Scansione</span><strong>ogni 10 minuti</strong></div>
       </div>
     </div>
