@@ -140,8 +140,6 @@ $("update-now").onclick=async()=>{
 $("exit-btn").onclick=async()=>{
   $("exit-btn").textContent="Uscita in corso…";
   try{await fetch("/api/exit",{method:"POST"});}catch(e){}};
-$("scroll-up").onclick=()=>$("config").scrollBy({top:-400,behavior:"smooth"});
-$("scroll-down").onclick=()=>$("config").scrollBy({top:400,behavior:"smooth"});
 $("config-btn").onclick=()=>{buildConfig();$("config").hidden=false;clearTimeout(timer);};
 $("config-close").onclick=()=>{$("config").hidden=true;show();schedule();};
 $("theme").onchange=e=>save({display:{theme:e.target.value}});

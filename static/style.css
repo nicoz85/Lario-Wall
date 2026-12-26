@@ -71,10 +71,7 @@ body.dim #stage{filter:brightness(.45)}
 .check{display:flex;justify-content:space-between;align-items:center;gap:14px;max-width:980px;padding:10px 0;border-bottom:1px solid #444;flex-wrap:wrap}
 .check button{margin-top:0!important;flex:0 0 auto}
 .check-result{flex:1 1 260px}
-#scroll-btns{position:fixed;right:14px;bottom:14px;display:flex;flex-direction:column;gap:8px;z-index:11}
-#scroll-btns button{margin-top:0!important;padding:14px 18px;font-size:22px}
 #exit-btn{border:2px solid currentColor}
-#config{padding-right:110px}
 
 img.cam{width:100%;flex:1;min-height:0;object-fit:cover;border-radius:18px;margin-top:1.5vh}
 h1.view.cam-title{font-size:clamp(28px,6vmin,72px)}

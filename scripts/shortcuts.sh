@@ -3,8 +3,9 @@
 # Raspberry Pi OS may show .desktop files as untrusted text otherwise.
 cd "$(dirname "$0")/.." || exit 1
 DIR="$(pwd)"
-mkdir -p "$HOME/Desktop"
-cat > "$HOME/Desktop/Lario-Wall.desktop" <<EOF
+DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
+mkdir -p "$DESKTOP_DIR"
+cat > "$DESKTOP_DIR/Lario-Wall.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Lario-Wall
@@ -14,7 +15,7 @@ Icon=video-display
 Terminal=false
 Categories=Utility;
 EOF
-cat > "$HOME/Desktop/Aggiorna-Lario-Wall.desktop" <<EOF
+cat > "$DESKTOP_DIR/Aggiorna-Lario-Wall.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Aggiorna Lario-Wall
@@ -24,9 +25,9 @@ Icon=system-software-update
 Terminal=true
 Categories=Utility;
 EOF
-chmod +x "$HOME/Desktop/Lario-Wall.desktop" "$HOME/Desktop/Aggiorna-Lario-Wall.desktop"
+chmod +x "$DESKTOP_DIR/Lario-Wall.desktop" "$DESKTOP_DIR/Aggiorna-Lario-Wall.desktop"
 if command -v gio >/dev/null 2>&1; then
-  gio set "$HOME/Desktop/Lario-Wall.desktop" metadata::trusted true 2>/dev/null || true
-  gio set "$HOME/Desktop/Aggiorna-Lario-Wall.desktop" metadata::trusted true 2>/dev/null || true
+  gio set "$DESKTOP_DIR/Lario-Wall.desktop" metadata::trusted true 2>/dev/null || true
+  gio set "$DESKTOP_DIR/Aggiorna-Lario-Wall.desktop" metadata::trusted true 2>/dev/null || true
 fi
-echo "Collegamenti desktop ricreati in $HOME/Desktop"
+echo "Collegamenti desktop ricreati in $DESKTOP_DIR"
