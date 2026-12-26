@@ -76,3 +76,26 @@ class LayoutTests(unittest.TestCase):
         css = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static", "style.css"), encoding="utf-8").read()
         self.assertIn("vmin", css)
         self.assertIn("max-aspect-ratio:3/2", css)
+
+class VerificheTests(unittest.TestCase):
+    def test_check_unconfigured_no_fetch(self):
+        from app import server
+        cfg=copy.deepcopy(DEFAULTS)
+        ok,msg=server.check_source("pihole",cfg)
+        self.assertFalse(ok);self.assertIn("non configurato",msg)
+        ok,msg=server.check_source("traffico",cfg)
+        self.assertFalse(ok);self.assertIn("non configurato",msg)
+    def test_check_unknown_module(self):
+        from app import server
+        ok,msg=server.check_source("sconosciuto",copy.deepcopy(DEFAULTS))
+        self.assertFalse(ok)
+    def test_plain_error_no_codes(self):
+        import urllib.error
+        from app import server
+        msg=server.plain_error(urllib.error.HTTPError("x",429,"",{},None))
+        self.assertIn("limite",msg);self.assertNotIn("429",msg)
+    def test_config_has_verifiche_version_exit(self):
+        root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        html=open(os.path.join(root,"static","index.html"),encoding="utf-8").read()
+        for marker in ("Verifiche delle fonti","Versione e aggiornamenti","Aggiorna ora","Esci al desktop"):
+            self.assertIn(marker,html)

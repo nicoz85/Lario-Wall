@@ -100,7 +100,38 @@ function buildConfig(){
   $("standby-start").value=s.display.standby_start;$("standby-end").value=s.display.standby_end;
   $("quake-mag").value=s.earthquakes.min_magnitude;$("version").textContent=state.version;
   $("secret-state").textContent=`Pi-hole: ${s.pihole_configured?"configurato sul Raspberry":"non configurato"} · TomTom: ${s.tomtom_configured?"configurato sul Raspberry":"non configurato"} (valori mai mostrati)`;
+  $("checks").innerHTML=Object.entries(s.module_labels).map(([k,label])=>
+    `<div class="check"><span>${esc(label)}</span><span class="check-result muted" id="check-${k}"></span><button data-check="${k}">Verifica</button></div>`).join("");
+  document.querySelectorAll("[data-check]").forEach(el=>el.onclick=async()=>{
+    const out=$("check-"+el.dataset.check);out.textContent="verifico…";el.disabled=true;
+    try{const r=await(await fetch("/api/check/"+el.dataset.check)).json();
+      out.textContent=(r.ok?"✓ ":"✗ ")+r.message;out.classList.toggle("warn",!r.ok);}
+    catch(e){out.textContent="✗ Verifica non riuscita: riprova.";out.classList.add("warn");}
+    el.disabled=false;});
+  fetch("/api/version").then(r=>r.json()).then(v=>{$("version").textContent=v.version;
+    $("version-date").textContent=v.date?"del "+v.date:"";}).catch(()=>{});
 }
+$("update-check").onclick=async()=>{
+  $("update-result").textContent="Controllo su GitHub…";$("update-now").hidden=true;
+  try{const r=await(await fetch("/api/update-check")).json();
+    $("update-result").textContent=r.message;$("update-now").hidden=!r.update_available;}
+  catch(e){$("update-result").textContent="Controllo non riuscito: riprova tra qualche minuto.";}};
+$("update-now").onclick=async()=>{
+  $("update-now").disabled=true;$("update-result").textContent="Aggiornamento in corso: la dashboard si ricarica da sola…";
+  const before=state.version;
+  try{await fetch("/api/update",{method:"POST"});}catch(e){}
+  const started=Date.now();
+  const poll=setInterval(async()=>{
+    try{const v=await(await fetch("/api/version")).json();
+      if(v.version&&v.version!==before){clearInterval(poll);location.reload();}}catch(e){}
+    if(Date.now()-started>90000){clearInterval(poll);
+      $("update-result").textContent="Aggiornamento non confermato: esci al desktop e riapri Lario-Wall.";$("update-now").disabled=false;}
+  },3000);};
+$("exit-btn").onclick=async()=>{
+  $("exit-btn").textContent="Uscita in corso…";
+  try{await fetch("/api/exit",{method:"POST"});}catch(e){}};
+$("scroll-up").onclick=()=>$("config").scrollBy({top:-400,behavior:"smooth"});
+$("scroll-down").onclick=()=>$("config").scrollBy({top:400,behavior:"smooth"});
 $("config-btn").onclick=()=>{buildConfig();$("config").hidden=false;clearTimeout(timer);};
 $("config-close").onclick=()=>{$("config").hidden=true;show();schedule();};
 $("theme").onchange=e=>save({display:{theme:e.target.value}});

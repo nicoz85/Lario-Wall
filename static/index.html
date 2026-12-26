@@ -22,8 +22,19 @@
   <h2>Terremoti</h2>
   <label>Magnitudo minima <input id="quake-mag" type="number" min="0" max="7" step="0.5"></label>
   <p id="secret-state" class="muted"></p>
-  <p class="muted">Versione installata: <span id="version"></span></p>
+  <h2>Verifiche delle fonti</h2>
+  <p class="muted">Ogni verifica fa una richiesta fresca alla fonte e risponde in parole semplici.</p>
+  <div id="checks"></div>
+  <h2>Versione e aggiornamenti</h2>
+  <p>Versione installata: <strong id="version"></strong> <span id="version-date" class="muted"></span></p>
+  <p id="update-result" class="muted">Controllo aggiornamenti non ancora fatto.</p>
+  <button id="update-check">Verifica aggiornamenti</button>
+  <button id="update-now" hidden>Aggiorna ora</button>
+  <h2>Uscita</h2>
+  <p class="muted">Chiude la dashboard e torna al desktop. Per rientrare, collegamento Lario-Wall sul desktop.</p>
+  <button id="exit-btn">Esci al desktop</button>
   <button id="config-close">Chiudi e torna alle viste</button>
+  <div id="scroll-btns"><button id="scroll-up" title="Scorri su">▲</button><button id="scroll-down" title="Scorri giù">▼</button></div>
 </section>
 <script src="/app.js"></script>
 </body></html>

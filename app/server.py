@@ -1,4 +1,4 @@
-import json,os,subprocess
+import json,os,subprocess,urllib.error
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from zoneinfo import ZoneInfo
@@ -9,11 +9,88 @@ SOURCES={"meteo":"Open-Meteo (modelli meteo europei)","aria":"Open-Meteo / CAMS 
 "lago":"ARPA Lombardia, open data Regione Lombardia","fine_settimana":"Open-Meteo",
 "sole_luna":"Calcolo locale sul Raspberry","terremoti":"INGV, servizio ufficiale FDSN",
 "rete":"Misure del Raspberry in casa","pihole":"Pi-hole locale","traffico":"TomTom Traffic"}
+def _git(*args,timeout=15):
+    return subprocess.run(["git","-C",ROOT,*args],capture_output=True,text=True,timeout=timeout)
 def version():
-    try:
-        out=subprocess.run(["git","-C",ROOT,"rev-parse","--short","HEAD"],capture_output=True,text=True,timeout=5)
-        return out.stdout.strip() or "sviluppo"
+    try: return _git("rev-parse","--short","HEAD",timeout=5).stdout.strip() or "sviluppo"
     except Exception: return "sviluppo"
+def version_info():
+    info={"version":version(),"date":""}
+    try:
+        out=_git("log","-1","--format=%cs",timeout=5)
+        info["date"]=out.stdout.strip()
+    except Exception: pass
+    return info
+def plain_error(e):
+    if isinstance(e,urllib.error.HTTPError):
+        if e.code==429: return "Fonte raggiunta ma limite di richieste superato per ora: riprova più tardi."
+        if e.code in (401,403): return "Fonte raggiunta ma accesso rifiutato: controlla la configurazione sul Raspberry."
+        return "La fonte ha risposto con un errore: riprova tra qualche minuto."
+    if isinstance(e,(urllib.error.URLError,TimeoutError,OSError)):
+        return "Fonte non raggiungibile: controlla la connessione internet del Raspberry."
+    return "Verifica non riuscita: riprova tra qualche minuto."
+def check_source(name,cfg):
+    """Fresh on-demand check, bypassing cache. Plain Italian, no secrets."""
+    como=cfg["places"]["como"]
+    try:
+        if name=="meteo":
+            d=sources.shape_weather(sources.weather(como),como)
+            return True,"Meteo funziona: Como %s°, %s."%(d["temp"],d["label"].lower())
+        if name=="aria":
+            d=sources.air(como)
+            return True,"Aria funziona: indice AQI %s (%s)."%(d["aqi"],d["aqi_label"].lower())
+        if name=="lago":
+            d=sources.lake()
+            return True,"Lago funziona: %s cm a %s."%(d["level_cm"],d["station"])
+        if name=="fine_settimana":
+            for key in ("como","valtellina"):
+                p=cfg["places"][key]; sources.shape_weather(sources.weather(p),p)
+            return True,"Fine settimana funziona: Como e Sondrio rispondono."
+        if name=="sole_luna":
+            return True,"Calcolo locale attivo: nessuna fonte esterna da raggiungere."
+        if name=="terremoti":
+            d=sources.earthquakes(cfg)
+            return True,"INGV funziona: %d eventi sopra soglia entro %s km."%(len(d["events"]),d["radius_km"])
+        if name=="rete":
+            d=network.measure(cfg)
+            pi=d["ping_internet"]
+            if pi and pi.get("avg_ms") is not None:
+                return True,"Rete funziona: internet %s ms, DNS %s ms, %d dispositivi visti."%(pi["avg_ms"],d["dns_ms"],len(d["devices"]))
+            return False,"Internet non raggiungibile dal Raspberry in questo momento."
+        if name=="pihole":
+            if not (cfg["pihole"].get("host") and cfg["pihole"].get("app_password")):
+                return False,"Pi-hole non configurato sul Raspberry: nessuna richiesta fatta."
+            sources.pihole(cfg); return True,"Pi-hole funziona: statistiche lette dal Pi locale."
+        if name=="traffico":
+            if not cfg["tomtom"].get("api_key"):
+                return False,"TomTom non configurato sul Raspberry: nessuna richiesta fatta."
+            d=sources.traffic(cfg)
+            return True,"TomTom funziona: Cerro Maggiore → Como %s minuti."%d["minutes"]
+    except Exception as e:
+        return False,plain_error(e)
+    return False,"Modulo sconosciuto."
+def update_check():
+    info=version_info()
+    try:
+        local=_git("rev-parse","HEAD").stdout.strip()
+        out=_git("ls-remote","origin","main",timeout=20)
+        remote=out.stdout.split()[0] if out.stdout.split() else ""
+        if not local or not remote: raise ValueError("vuoto")
+        if local==remote:
+            return {**info,"update_available":False,"message":"Lario-Wall è aggiornata all'ultima versione."}
+        return {**info,"update_available":True,"latest":remote[:7],
+                "message":"Aggiornamento disponibile: versione %s su GitHub."%remote[:7]}
+    except Exception:
+        return {**info,"update_available":False,
+                "message":"Non riesco a raggiungere GitHub per il controllo: riprova tra qualche minuto."}
+def start_update():
+    os.makedirs(os.path.join(ROOT,"data"),exist_ok=True)
+    log=open(os.path.join(ROOT,"data","update.log"),"ab")
+    subprocess.Popen(["bash","scripts/update.sh"],cwd=ROOT,stdout=log,stderr=log,
+                     stdin=subprocess.DEVNULL,start_new_session=True)
+def exit_kiosk():
+    # Only the dedicated Lario-Wall Chromium profile, nothing else.
+    subprocess.run(["pkill","-f","lariowall-chromium"],capture_output=True,timeout=5)
 def module_state(cfg):
     mods=cfg["modules"]; now=datetime.now(TZ); out={}
     def add(name,ttl,loader):
@@ -51,6 +128,11 @@ class Handler(BaseHTTPRequestHandler):
         cfg=load_config()
         if self.path=="/api/health": return self.send_json({"ok":True,"version":version()})
         if self.path=="/api/settings": return self.send_json({**public_config(cfg),"version":version()})
+        if self.path=="/api/version": return self.send_json(version_info())
+        if self.path=="/api/update-check": return self.send_json(update_check())
+        if self.path.startswith("/api/check/"):
+            name=self.path.split("/")[-1]; ok,msg=check_source(name,cfg)
+            return self.send_json({"ok":ok,"module":name,"message":msg})
         if self.path=="/api/state":
             return self.send_json({"now":datetime.now(TZ).isoformat(),"settings":public_config(cfg),
                                    "version":version(),"modules":module_state(cfg)})
@@ -63,6 +145,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200); self.send_header("Content-Type",types.get(os.path.splitext(full)[1],"text/plain"))
         self.send_header("Content-Length",str(len(body))); self.end_headers(); self.wfile.write(body)
     def do_POST(self):
+        if self.path=="/api/update":
+            start_update(); return self.send_json({"ok":True,"message":"Aggiornamento avviato."})
+        if self.path=="/api/exit":
+            self.send_json({"ok":True,"message":"Uscita al desktop."}); exit_kiosk(); return
         if self.path!="/api/settings": return self.send_json({"error":"non trovato"},404)
         try:
             length=int(self.headers.get("Content-Length",0)); payload=json.loads(self.rfile.read(length) or b"{}")

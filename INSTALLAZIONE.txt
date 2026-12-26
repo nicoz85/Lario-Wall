@@ -105,8 +105,9 @@ Risposta attesa: {"ok": true, "version": "..."} con la versione installata.
 La stessa versione si legge nella pagina di configurazione, in fondo:
 serve a capire se un aggiornamento è arrivato davvero.
 
-Per uscire dal kiosk: Alt+F4, oppure tasto Esc tenuto premuto non basta in
-kiosk: usa Alt+F4 con la tastiera temporanea.
+Per uscire dal kiosk senza tastiera: ingranaggio in alto a destra,
+sezione Uscita, pulsante "Esci al desktop" col mouse. Per rientrare,
+collegamento "Lario-Wall" sul desktop.
 
 
 6. CONFIGURAZIONE E MODULI
@@ -125,6 +126,22 @@ Da lì, con salvataggio immediato sul Raspberry:
   tenue; mouse o un tasto lo risvegliano per 5 minuti.
 - Magnitudo minima dei terremoti mostrati.
 - Frecce sinistra/destra della tastiera cambiano vista a mano.
+- La pagina scorre con la rotella del mouse o con i pulsanti freccia
+  in basso a destra: la tastiera non serve per nessun controllo.
+
+VERIFICHE DELLE FONTI: nella configurazione, sezione apposita, ogni
+fonte ha un pulsante "Verifica" che fa una richiesta fresca (meteo,
+aria e pollini, livello del lago, fine settimana, terremoti INGV,
+rete di casa, Pi-hole e TomTom se configurati) e risponde in parole
+semplici. Pi-hole e TomTom non configurati rispondono "non
+configurato" senza fare richieste e senza mostrare chiavi.
+
+VERSIONE E AGGIORNAMENTI: nella configurazione si leggono versione
+installata e data. "Verifica aggiornamenti" confronta la versione sul
+Raspberry con GitHub senza scaricare nulla; se c'e' una versione nuova
+compare "Aggiorna ora", che aggiorna senza chiudere la dashboard e la
+ricarica da sola quando il servizio riparte. Se entro un minuto e
+mezzo non si ricarica, esci al desktop e riapri Lario-Wall.
 
 Pi-hole e TomTom sono SPENTI di default e fuori dalla rotazione, come
 deciso. La configurazione si fa solo dal Raspberry: il server ascolta
@@ -153,7 +170,8 @@ solo "configurato" o "non configurato".
 
 8. AGGIORNARE
 -------------
-Dal collegamento "Aggiorna Lario-Wall" sul desktop, oppure:
+Dalla configurazione (Versione e aggiornamenti, Aggiorna ora), dal
+collegamento "Aggiorna Lario-Wall" sul desktop, oppure:
 
   cd
   cd Lario-Wall

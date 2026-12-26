@@ -84,3 +84,13 @@ funziona sempre.
 Indirizzi e nomi dei dispositivi di casa, chiavi e password restano sul
 Raspberry in `config.json` e `data/`, esclusi da Git. Nel repository pubblico
 c'è solo il codice, con coordinate generiche di Como centro.
+
+
+## Verifiche, versione, uscita
+
+Nella pagina di configurazione (ingranaggio, solo mouse): sezione
+**Verifiche delle fonti** con richiesta fresca per ogni fonte e
+risposta in parole semplici; sezione **Versione e aggiornamenti** con
+versione installata, controllo su GitHub e pulsante **Aggiorna ora**
+che aggiorna senza chiudere la dashboard; pulsante **Esci al
+desktop** per uscire dal kiosk senza tastiera.
