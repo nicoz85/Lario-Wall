@@ -44,12 +44,21 @@ Attivi di default:
   Stazione Spaziale (ISS) sopra Como. Calcoli locali sul Raspberry; dati
   orbitali ISS gratuiti CelesTrak, nessuna chiave. Nessun collegamento
   esterno in vista.
+- **Stelle sopra Como** — mappa circolare del cielo calcolata in locale
+  per Como, data e ora: costellazioni con nomi grandi, Luna e pianeti,
+  Est a sinistra e Ovest a destra come guardando in su. Sempre scura,
+  nessuna rete e nessuna chiave; catalogo compatto di stelle brillanti
+  con selezione manuale, precisione da dashboard. Separata da Cielo:
+  li' i dati di stasera, qui la mappa da guardare.
+- **Indicatore ONLINE/OFFLINE** in alto a sinistra su tutte le viste:
+  controllo vero della connessione ogni 30 secondi.
 - **Terremoti INGV** — solo eventi sopra la magnitudo scelta (default 2.5)
   entro 300 km da Como, con distanza.
   Fonte: [INGV, servizio ufficiale FDSN](https://webservices.ingv.it/).
 - **Casa e rete** — dispositivi visti sulla rete locale, latenza e pacchetti
   persi verso router e internet, tempo DNS, segnale Wi-Fi se presente, salute
-  del Raspberry (temperatura, carico, disco). Misure del Raspberry stesso.
+  del Raspberry (temperatura, carico, disco) e nome della rete collegata
+  (SSID se Wi-Fi, cavo Ethernet se via cavo). Misure del Raspberry stesso.
 
 Spenti di default, fuori dalla rotazione finché non li attivi tu:
 

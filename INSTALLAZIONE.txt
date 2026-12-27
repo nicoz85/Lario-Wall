@@ -116,7 +116,7 @@ Pulsante con l'ingranaggio in alto a destra sullo schermo (col mouse).
 Da lì, con salvataggio immediato sul Raspberry:
 
 - Moduli singoli on/off: Como ora, Aria/pollini/UV, Livello del lago,
-  Fine settimana, Sole/luna/festività, Cielo di stasera,
+  Fine settimana, Sole/luna/festività, Cielo di stasera, Stelle sopra Como,
   Terremoti INGV, Casa e rete,
   Pi-hole, Traffico TomTom. Un modulo spento non viene proprio
   interrogato e non entra in rotazione.
@@ -149,6 +149,16 @@ Da lì, con salvataggio immediato sul Raspberry:
   ISS sono gratuiti (CelesTrak) e NON richiedono nessuna chiave ne'
   account. Se la fonte orbitale non risponde, la vista lo dice in
   chiaro e riprova da sola. Precisione indicativa, da dashboard.
+- Stelle sopra Como: mappa circolare del cielo calcolata sul
+  Raspberry per data e ora, sempre scura, costellazioni con nomi
+  grandi, Luna e pianeti, Est a sinistra e Ovest a destra come
+  guardando in su. Nessuna rete e nessuna chiave; catalogo compatto
+  di stelle brillanti con selezione manuale, precisione da
+  dashboard. Cielo resta separata con i dati di stasera.
+- Indicatore ONLINE/OFFLINE in alto a sinistra su tutte le viste:
+  controllo vero della connessione internet ogni 30 secondi.
+- Pagina Casa e rete: mostra anche il nome della rete collegata,
+  SSID se il Raspberry e' in Wi-Fi, "cavo Ethernet" se via cavo.
 - Frecce sinistra/destra della tastiera cambiano vista a mano.
 - La pagina scorre con la rotella del mouse o con i pulsanti freccia
   in basso a destra: la tastiera non serve per nessun controllo.

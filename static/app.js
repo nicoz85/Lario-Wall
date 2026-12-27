@@ -64,14 +64,35 @@ const renderers={
      <div class="note">picco ${fmtDay(sh.peak)}${sh.days===0?" (stasera)":sh.days===1?" (domani)":` (tra ${sh.days} giorni)`}</div></div>
    <div class="card"><div class="label">Stazione Spaziale (ISS)</div>${issLine}</div>
   </div>${footer("cielo",m)}`;},
+ stelle(m){const d=m.data;
+  if(!d.available)return `<div class="kicker">Stelle sopra Como</div><h1 class="view">Mappa non disponibile</h1><p class="sub warn">${esc(d.message||"Riprovo da solo tra pochi minuti.")}</p>${footer("stelle",m)}`;
+  const rings=[46,92,138].map(r=>`<circle cx="200" cy="200" r="${r}" class="stars-ring"/>`).join("");
+  const lines=(d.lines||[]).map(([x1,y1,x2,y2])=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="stars-line"/>`).join("");
+  const dots=(d.stars||[]).map(x=>`<circle cx="${x.x}" cy="${x.y}" r="${x.r}" class="stars-star" opacity="${x.opacity}"/>`).join("");
+  const labels=(d.labels||[]).map(l=>`<text x="${l.x}" y="${l.y}" class="stars-label">${esc(l.name)}</text>`).join("");
+  const bodies=(d.bodies||[]).map(b=>`<circle cx="${b.x}" cy="${b.y}" r="${b.kind==="luna"?7:4.5}" class="stars-body-${esc(b.kind)}"/><text x="${b.label_x}" y="${b.label_y}" class="stars-body-label">${esc(b.name)}</text>`).join("");
+  const c=d.cardinals||{};
+  const card=(letter,pos)=>pos?`<text x="${pos[0]}" y="${pos[1]}" class="stars-cardinal">${letter}</text>`:"";
+  const svg=`<svg class="stars-map" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="186" class="stars-horizon"/>${rings}${lines}${dots}${labels}${bodies}${card("N",c.nord)}${card("S",c.sud)}${card("E",c.est)}${card("O",c.ovest)}</svg>`;
+  const best=(d.best||[]).length
+    ?d.best.map(b=>`<div class="note"><strong>${esc(b.name)}</strong> ${esc(b.where)}</div>`).join("")
+    :'<div class="note">Nessuna costellazione ben alta in questo momento.</div>';
+  return `<div class="stars-layout"><div class="stars-main">
+    <div class="kicker">Stelle sopra Como · ${esc(d.date_label)} · ore ${esc(d.time_label)}</div>${svg}</div>
+   <div class="stars-side"><div class="label">Si vedono meglio adesso</div>${best}
+    <div class="note muted">${esc(d.light_note||"")}</div>
+    <div class="note muted">Est a sinistra, Ovest a destra: come guardando in su.</div></div></div>
+  ${footer("stelle",m)}`;},
  terremoti(m){const d=m.data;
   const body=d.events.length?d.events.map(e=>`<p class="sub">M ${e.magnitude} · ${esc(e.place)} · ${e.distance_km} km da Como · ${fmtTime(e.time_utc)}</p>`).join("")
     :`<p class="sub">Nessun terremoto di magnitudo ${d.min_magnitude} o più entro ${d.radius_km} km da Como negli ultimi eventi INGV.</p>`;
   return `<div class="kicker">Terremoti INGV</div><h1 class="view">Vicino a Como</h1>${body}${footer("terremoti",m)}`;},
  rete(m){const d=m.data,pg=d.ping_gateway,pi=d.ping_internet,h=d.health||{};
   const card=(label,value,note)=>`<div class="card"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`;
+  const conn=d.connection||{};
   return `<div class="kicker">Casa e rete · misure del Raspberry</div><h1 class="view">Rete di casa</h1>
   <div class="grid">
+   ${card("Rete collegata",esc(conn.name||"non rilevata"),conn.type==="wifi"?"Wi-Fi"+(conn.interface?" · "+esc(conn.interface):""):conn.type==="ethernet"?"collegamento via cavo":"")}
    ${card("Latenza router",pg&&pg.avg_ms!==null?pg.avg_ms+" ms":"—",pg?`persi ${pg.loss_percent}% · jitter ${pg.jitter_ms??"—"} ms`:"gateway non trovato")}
    ${card("Latenza internet",pi&&pi.avg_ms!==null?pi.avg_ms+" ms":"—",pi?`persi ${pi.loss_percent}% · jitter ${pi.jitter_ms??"—"} ms`:"non raggiungibile")}
    ${card("DNS",d.dns_ms!==null?d.dns_ms+" ms":"—","tempo di risposta")}
@@ -114,7 +135,7 @@ const renderers={
   if(!d.configured)return `<div class="kicker">Traffico TomTom</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza chiave sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("traffico",m)}`;
   return `<div class="kicker">Traffico TomTom · Cerro Maggiore → Como</div><div class="big">${d.minutes} min</div><p class="sub">${d.km} km · ritardo traffico ${d.delay_minutes} min</p>${footer("traffico",m)}`;}
 };
-const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e luna",cielo:"Cielo di stasera",terremoti:"Terremoti",rete:"Rete",lan:"LAN",pihole:"Pi-hole",traffico:"Traffico"};
+const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e luna",cielo:"Cielo di stasera",stelle:"Stelle sopra Como",terremoti:"Terremoti",rete:"Rete",lan:"LAN",pihole:"Pi-hole",traffico:"Traffico"};
 function webcamView(m){
   const bust=Math.floor(Date.now()/120000);
   return `<div class="kicker">Webcam del lago · scatto aggiornato ogni pochi minuti</div>
@@ -139,7 +160,7 @@ function show(){
   if(!state)return; applyTheme();
   views=Object.keys(state.modules).filter(k=>k.startsWith("webcam_")||state.settings.modules[k]);
   if(!views.length){$("stage").innerHTML='<h1 class="view">Nessun modulo attivo</h1><p class="sub">Apri la configurazione con ⚙ e attiva almeno un modulo.</p>';return;}
-  index%=views.length;const name=views[index],m=state.modules[name];document.body.dataset.view=name;
+  index%=views.length;const name=views[index],m=state.modules[name];document.body.dataset.view=name;document.body.classList.toggle("stars-view",name==="stelle");
   $("stage").innerHTML=(!m.data)?errorView(titles[name]||name,m):name.startsWith("webcam_")?webcamView(m):renderers[name](m);
 }
 function rotate(){index++;show();schedule();}
@@ -210,3 +231,14 @@ document.addEventListener("keydown",e=>{standbyUntil=Date.now()+5*60000;if(e.key
 document.addEventListener("mousemove",()=>{standbyUntil=Date.now()+5*60000;applyTheme();});
 if(location.pathname==="/config")setTimeout(()=>$("config-btn").click(),800);
 load().then(schedule);setInterval(load,120000);setInterval(()=>{if(views[index]==="meteo")show();applyTheme();},20000);
+
+async function loadOnline(){
+  const el=$("online");if(!el)return;
+  try{const r=await(await fetch("/api/online")).json();
+    el.textContent=r.online?"● ONLINE":"● OFFLINE";
+    el.className="online "+(r.online?"is-online":"is-offline");}
+  catch(e){el.textContent="● OFFLINE";el.className="online is-offline";}
+}
+window.addEventListener("online",loadOnline);
+window.addEventListener("offline",loadOnline);
+loadOnline();setInterval(loadOnline,30000);

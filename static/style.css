@@ -113,3 +113,39 @@ svg.moon{width:clamp(90px,20vmin,210px);height:auto;flex:0 0 auto}
 .moon-lit{fill:currentColor;opacity:.92}
 @media (max-aspect-ratio:3/2){.cielo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}svg.moon{width:clamp(80px,17vmin,160px)}}
 @media (max-height:650px){svg.moon{width:clamp(64px,15vmin,110px)}}
+
+/* Indicatore connessione: sempre in alto a sinistra, discreto. */
+.online{position:fixed;left:2.2vw;top:1.6vh;z-index:6;font-size:clamp(14px,2.4vmin,24px);
+ font-weight:700;letter-spacing:.14em;opacity:.9;pointer-events:none}
+.online.is-online{color:#7fae7a}body.eink .online.is-online{color:#2a4433}
+.online.is-offline{color:#ffb454}body.eink .online.is-offline{color:#7a3b00}
+.online.checking{opacity:.55}
+
+/* Stelle sopra Como: sempre scura, mappa protagonista. */
+body.stars-view{background:#050607!important;color:#e8e8e2!important}
+.stars-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(220px,.8fr);
+ gap:3vw;align-items:center;flex:1;min-height:0}
+.stars-main{display:flex;flex-direction:column;align-items:center;min-height:0}
+.stars-main .kicker{align-self:flex-start}
+svg.stars-map{height:min(74vh,92vw);width:auto;max-width:100%}
+.stars-horizon{fill:#0a0d10;stroke:#5c6b5c;stroke-width:1.6}
+.stars-ring{fill:none;stroke:#334033;stroke-width:.7;stroke-dasharray:3 5}
+.stars-line{stroke:#7d927d;stroke-width:1;opacity:.55}
+.stars-star{fill:#f2f2e9}
+.stars-label{fill:#cfe0cf;font-size:13px;font-weight:650;text-anchor:middle}
+.stars-body-luna{fill:#e8e4d2}.stars-body-pianeta{fill:#e0b46a}
+.stars-body-label{fill:#f0e6cc;font-size:12.5px;font-weight:700}
+.stars-cardinal{fill:#9fb89f;font-size:17px;font-weight:800;text-anchor:middle}
+.stars-side .label{font-size:clamp(14px,2.6vmin,27px);text-transform:uppercase;letter-spacing:.1em;opacity:.72;margin-bottom:.5em}
+.stars-side .note{font-size:clamp(17px,3.2vmin,34px);line-height:1.3;margin:.35em 0}
+@media (max-aspect-ratio:3/2){.stars-layout{grid-template-columns:minmax(0,1.35fr) minmax(190px,.75fr);gap:2.5vw}
+ svg.stars-map{height:min(72vh,88vw)}}
+@media (max-height:650px){svg.stars-map{height:min(70vh,88vw)}
+ .stars-side .note{font-size:clamp(15px,2.8vmin,24px)}}
+body.stars-view .online.is-online{color:#8fce8a}
+.stars-main .kicker{white-space:nowrap;font-size:clamp(14px,2.7vmin,28px)}
+svg.stars-map{height:min(68vh,92vw)}
+@media (max-aspect-ratio:3/2){svg.stars-map{height:min(66vh,88vw)}}
+svg.stars-map{overflow:visible}
+.stars-main .kicker{margin-bottom:2.2vh}
+@media (max-aspect-ratio:3/2){svg.stars-map{height:min(63vh,88vw)}}

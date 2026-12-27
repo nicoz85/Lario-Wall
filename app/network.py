@@ -77,9 +77,35 @@ def health():
         s=os.statvfs("/"); h["disk_free_gb"]=round(s.f_bavail*s.f_frsize/1073741824,1)
     except Exception: pass
     return h
+def default_interface():
+    try:
+        for line in open("/proc/net/route"):
+            p=line.split()
+            if len(p)>2 and p[1]=="00000000": return p[0]
+    except Exception: pass
+    return None
+def connection_name():
+    """Nome della rete a cui e' collegato il Raspberry: SSID se Wi-Fi,
+    'cavo Ethernet' se via cavo. Solo misure locali, nessuna chiave."""
+    iface=default_interface()
+    if iface and (iface.startswith("wl") or wifi()):
+        ssid=None
+        for cmd in (["iwgetid","-r"],["nmcli","-t","-f","active,ssid","dev","wifi"]):
+            try:
+                out=subprocess.run(cmd,capture_output=True,text=True,timeout=5).stdout.strip()
+                if cmd[0]=="iwgetid" and out: ssid=out; break
+                for line in out.splitlines():
+                    if line.startswith("yes:"): ssid=line[4:].strip(); break
+                if ssid: break
+            except Exception: pass
+        return {"type":"wifi","interface":iface,"ssid":ssid,
+                "name":ssid or "Wi-Fi (nome non rilevato)"}
+    if iface:
+        return {"type":"ethernet","interface":iface,"ssid":None,"name":"cavo Ethernet"}
+    return {"type":"sconosciuta","interface":None,"ssid":None,"name":"non rilevata"}
 def measure(cfg):
     gw=gateway()
-    return {"gateway":gw,"ping_gateway":ping(gw) if gw else None,
+    return {"connection":connection_name(),"gateway":gw,"ping_gateway":ping(gw) if gw else None,
             "ping_internet":ping(cfg["network"].get("internet_host","1.1.1.1")),
             "dns_ms":dns_time(),"devices":devices(),"wifi":wifi(),
             "interfaces":interface_traffic(),"health":health()}

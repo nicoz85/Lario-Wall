@@ -60,6 +60,15 @@ def _altaz(ra_deg, dec_deg, dt):
     return math.degrees(alt), (math.degrees(az) + 180) % 360
 
 
+def altaz(ra_deg, dec_deg, dt):
+    """Altezza e azimut (gradi) da Como per coordinate equatoriali.
+
+    Azimut: 0 = nord, 90 = est, 180 = sud, 270 = ovest.
+    Usata anche dalla pagina Stelle (app/stars.py).
+    """
+    return _altaz(ra_deg, dec_deg, dt)
+
+
 def sun_altitude(dt):
     ra, dec = _radec(_sun_ecliptic_lon(dt))
     return _altaz(ra, dec, dt)[0]
@@ -139,6 +148,30 @@ def _planet_xyz(name, dt):
     y = (cw * sn + sw * cn * ci) * xp + (-sw * sn + cw * cn * ci) * yp
     z = (sw * si) * xp + (cw * si) * yp
     return x, y, z
+
+
+def planet_positions(dt):
+    """Posizioni approssimate di tutti i pianeti visibili a occhio.
+
+    Ritorna nome, ascensione retta/declinazione (gradi) e
+    altezza/azimut da Como, anche sotto l'orizzonte: decide chi
+    chiama cosa mostrare (pagina Cielo e pagina Stelle).
+    """
+    sun_lon = math.radians(_sun_ecliptic_lon(dt))
+    # Terra eliocentrica approssimata (orbita circolare, 1 UA).
+    ex, ey = -math.cos(sun_lon), -math.sin(sun_lon)
+    out = []
+    for name in _PLANETS:
+        x, y, z = _planet_xyz(name, dt)
+        gx, gy, gz = x - ex, y - ey, z
+        lon = math.degrees(math.atan2(gy, gx)) % 360
+        lat_ecl = math.degrees(math.atan2(
+            gz, math.hypot(gx, gy)))
+        ra, dec = _radec(lon, lat_ecl)
+        alt, az = _altaz(ra, dec, dt)
+        out.append({"name": name, "ra_deg": ra, "dec_deg": dec,
+                    "altitude_deg": alt, "azimuth_deg": az})
+    return out
 
 
 def planets(dt):

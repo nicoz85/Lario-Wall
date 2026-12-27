@@ -170,3 +170,47 @@ class CieloTests(unittest.TestCase):
         cielo=js[js.index(" cielo(m){"):js.index(" terremoti(m){")]
         self.assertNotIn("http://",cielo);self.assertNotIn("https://",cielo)
         self.assertIn('footer("cielo",m)',cielo)
+
+class StelleOnlineReteTests(unittest.TestCase):
+    def test_stelle_default_on_and_whitelist(self):
+        self.assertTrue(DEFAULTS["modules"]["stelle"])
+        cfg=copy.deepcopy(DEFAULTS)
+        applied=apply_settings(cfg,{"modules":{"stelle":False}})
+        self.assertEqual(applied,["modules.stelle"]);self.assertFalse(cfg["modules"]["stelle"])
+    def test_star_map_winter_evening(self):
+        from app.stars import star_map
+        from zoneinfo import ZoneInfo
+        d=star_map(datetime(2026,12,27,21,30,tzinfo=ZoneInfo("Europe/Rome")))
+        self.assertTrue(d["available"]);self.assertGreater(len(d["stars"]),80)
+        names=[l["name"] for l in d["labels"]]
+        self.assertIn("Orione",names);self.assertIn("Cassiopea",names)
+        # Est a sinistra, Ovest a destra (cielo guardato dal basso).
+        self.assertLess(d["cardinals"]["est"][0],200)
+        self.assertGreater(d["cardinals"]["ovest"][0],200)
+        self.assertNotIn("HYG",d["source"])
+    def test_stelle_check_local(self):
+        from app.server import check_source
+        ok,msg=check_source("stelle",copy.deepcopy(DEFAULTS))
+        self.assertTrue(ok);self.assertIn("locale",msg)
+    def test_online_service_cache(self):
+        from app.connectivity import ConnectivityService
+        calls=[]
+        svc=ConnectivityService(probe=lambda: calls.append(1) or True)
+        self.assertEqual(svc.online(),{"online":True})
+        self.assertEqual(svc.online(),{"online":True})
+        self.assertEqual(len(calls),1)
+        down=ConnectivityService(probe=lambda: (_ for _ in ()).throw(OSError()))
+        self.assertEqual(down.online(),{"online":False})
+    def test_connection_name_shape(self):
+        from app import network
+        c=network.connection_name()
+        self.assertIn(c["type"],("wifi","ethernet","sconosciuta"))
+        self.assertTrue(c["name"])
+    def test_frontend_online_and_stelle(self):
+        root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        js=open(os.path.join(root,"static/app.js")).read()
+        html=open(os.path.join(root,"static/index.html")).read()
+        self.assertIn(" stelle(m){",js);self.assertIn('footer("stelle",m)',js)
+        self.assertIn("/api/online",js);self.assertIn("30000",js)
+        self.assertIn('id="online"',html)
+        self.assertIn("Rete collegata",js)
