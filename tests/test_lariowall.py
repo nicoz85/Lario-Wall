@@ -212,5 +212,5 @@ class StelleOnlineReteTests(unittest.TestCase):
         html=open(os.path.join(root,"static/index.html")).read()
         self.assertIn(" stelle(m){",js);self.assertIn('footer("stelle",m)',js)
         self.assertIn("/api/online",js);self.assertIn("30000",js)
-        self.assertIn('id="online"',html)
+        self.assertIn('id="online"',html);self.assertNotIn("ONLINE",js);self.assertIn("is-online",js);self.assertIn("is-offline",js)
         self.assertIn("Rete collegata",js)

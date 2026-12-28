@@ -235,9 +235,10 @@ load().then(schedule);setInterval(load,120000);setInterval(()=>{if(views[index]=
 async function loadOnline(){
   const el=$("online");if(!el)return;
   try{const r=await(await fetch("/api/online")).json();
-    el.textContent=r.online?"● ONLINE":"● OFFLINE";
-    el.className="online "+(r.online?"is-online":"is-offline");}
-  catch(e){el.textContent="● OFFLINE";el.className="online is-offline";}
+    el.className="online "+(r.online?"is-online":"is-offline");
+    el.title=r.online?"Connessione internet attiva":"Connessione internet non attiva";
+    el.setAttribute("aria-label",el.title);}
+  catch(e){el.className="online is-offline";el.title="Connessione internet non attiva";el.setAttribute("aria-label",el.title);}
 }
 window.addEventListener("online",loadOnline);
 window.addEventListener("offline",loadOnline);

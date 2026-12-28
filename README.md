@@ -50,7 +50,7 @@ Attivi di default:
   nessuna rete e nessuna chiave; catalogo compatto di stelle brillanti
   con selezione manuale, precisione da dashboard. Separata da Cielo:
   li' i dati di stasera, qui la mappa da guardare.
-- **Indicatore ONLINE/OFFLINE** in alto a sinistra su tutte le viste:
+- **Puntino connessione** in basso a destra, accanto ai puntini delle pagine: verde se online, rosso se offline, su tutte le viste:
   controllo vero della connessione ogni 30 secondi.
 - **Terremoti INGV** — solo eventi sopra la magnitudo scelta (default 2.5)
   entro 300 km da Como, con distanza.

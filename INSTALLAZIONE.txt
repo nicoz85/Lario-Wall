@@ -155,7 +155,7 @@ Da lì, con salvataggio immediato sul Raspberry:
   guardando in su. Nessuna rete e nessuna chiave; catalogo compatto
   di stelle brillanti con selezione manuale, precisione da
   dashboard. Cielo resta separata con i dati di stasera.
-- Indicatore ONLINE/OFFLINE in alto a sinistra su tutte le viste:
+- Puntino connessione in basso a destra, accanto ai puntini delle pagine: verde se online, rosso se offline, su tutte le viste:
   controllo vero della connessione internet ogni 30 secondi.
 - Pagina Casa e rete: mostra anche il nome della rete collegata,
   SSID se il Raspberry e' in Wi-Fi, "cavo Ethernet" se via cavo.
