@@ -117,7 +117,7 @@ Da lì, con salvataggio immediato sul Raspberry:
 
 - Moduli singoli on/off: Como ora, Aria/pollini/UV, Livello del lago,
   Fine settimana, Sole/luna/festività, Cielo di stasera, Stelle sopra Como,
-  Terremoti INGV, Casa e rete,
+  Terremoti INGV, Raspberry, LAN,
   Pi-hole, Traffico TomTom. Un modulo spento non viene proprio
   interrogato e non entra in rotazione.
 - Aspetto, in cima alla configurazione: modalita' scura con sfondo
@@ -157,8 +157,20 @@ Da lì, con salvataggio immediato sul Raspberry:
   dashboard. Cielo resta separata con i dati di stasera.
 - Puntino connessione in basso a destra, accanto ai puntini delle pagine: verde se online, rosso se offline, su tutte le viste:
   controllo vero della connessione internet ogni 30 secondi.
-- Pagina Casa e rete: mostra anche il nome della rete collegata,
-  SSID se il Raspberry e' in Wi-Fi, "cavo Ethernet" se via cavo.
+- Pagina Raspberry (sostituisce la vecchia Casa e rete, stessa
+  posizione in rotazione e stesso interruttore in configurazione:
+  se Casa e rete era spenta, anche Raspberry parte spenta): nove
+  carte con rete collegata (SSID e segnale in dBm se Wi-Fi,
+  "cavo Ethernet" se via cavo) e indirizzo IP, temperatura,
+  alimentazione (OK, oppure cali di tensione / rallentamento
+  throttling ora o dall'accensione, letti con vcgencmd),
+  frequenza e carico del processore, memoria libera, spazio
+  libero sulla microSD, da quanto e' acceso, sistema con nome,
+  numero, codename e bit (es. Debian 12 Bookworm, 64 bit) e
+  latenza verso il router. Solo misure locali: nessuna chiave,
+  nessun pacchetto da installare. Se leggi "Attenzione" o
+  "Da controllare" in Alimentazione, controlla alimentatore e
+  cavo USB: il Pi ha registrato un calo di tensione.
 - Frecce sinistra/destra della tastiera cambiano vista a mano.
 - La pagina scorre con la rotella del mouse o con i pulsanti freccia
   in basso a destra: la tastiera non serve per nessun controllo.
@@ -166,7 +178,7 @@ Da lì, con salvataggio immediato sul Raspberry:
 VERIFICHE DELLE FONTI: nella configurazione, sezione apposita, ogni
 fonte ha un pulsante "Verifica" che fa una richiesta fresca (meteo,
 aria e pollini, livello del lago, fine settimana, terremoti INGV,
-rete di casa, Pi-hole e TomTom se configurati) e risponde in parole
+Raspberry, LAN, Pi-hole e TomTom se configurati) e risponde in parole
 semplici. Pi-hole e TomTom non configurati rispondono "non
 configurato" senza fare richieste e senza mostrare chiavi.
 
@@ -250,10 +262,17 @@ Una vista dice "Fonte non raggiungibile":
   del Raspberry; la vista riprova da sola e intanto segnala gli ultimi
   dati salvati come tali. Ogni vista mostra fonte e ora di aggiornamento.
 
-Nessun dispositivo nella vista rete:
-  La lista viene dalla tabella ARP e dai vicini di rete visti dal
-  Raspberry: compaiono i dispositivi che hanno parlato di recente.
-  È una misura best-effort, non un inventario garantito.
+Nessun dispositivo nella vista LAN:
+  La lista viene dalla scansione attiva del Raspberry (ping sulla
+  sottorete piu' tabella ARP): chi non risponde ne' a ping ne' ad
+  ARP puo' non comparire. E' una misura best-effort, non un
+  inventario garantito.
+
+Alimentazione "Attenzione" o "Da controllare" nella vista Raspberry:
+  Il Pi ha registrato un calo di tensione o un rallentamento
+  (throttling). Controlla alimentatore (5V 2.5A per il Pi 3 B+) e
+  cavo USB, poi riavvia e guarda se il segnale sparisce: gli eventi
+  "dall'accensione" restano segnati fino al riavvio.
 
 Il monitor si spegne da solo:
   Vedi il punto 4, Screen Blanking. Attenuazione e standby della pagina

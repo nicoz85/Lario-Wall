@@ -2,7 +2,7 @@ import json,os,subprocess,urllib.error
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from zoneinfo import ZoneInfo
-from . import astro,network,sky,sources
+from . import astro,network,raspberry,sky,sources
 from .connectivity import ConnectivityService
 from .stars import StarsService
 from .config import ROOT,WEBCAMS,apply_settings,load_config,public_config,save_config
@@ -14,7 +14,7 @@ SOURCES={"meteo":"Open-Meteo (modelli meteo europei)","aria":"Open-Meteo / CAMS 
 "lago":"ARPA Lombardia, open data Regione Lombardia","fine_settimana":"Open-Meteo",
 "sole_luna":"Calcolo locale sul Raspberry","cielo":"Calcoli locali · dati orbitali CelesTrak",
 "stelle":"Calcolo locale per Como · stelle brillanti, selezione manuale","terremoti":"INGV, servizio ufficiale FDSN",
-"rete":"Misure del Raspberry in casa","pihole":"Pi-hole locale","traffico":"TomTom Traffic",
+"raspberry":"Misure locali del Raspberry","pihole":"Pi-hole locale","traffico":"TomTom Traffic",
 "webcam":"Valtline Webcam (scatti)","lan":"Scansione attiva del Raspberry sulla rete di casa"}
 def _git(*args,timeout=15):
     return subprocess.run(["git","-C",ROOT,*args],capture_output=True,text=True,timeout=timeout)
@@ -73,12 +73,14 @@ def check_source(name,cfg):
         if name=="terremoti":
             d=sources.earthquakes(cfg)
             return True,"INGV funziona: %d eventi sopra soglia entro %s km."%(len(d["events"]),d["radius_km"])
-        if name=="rete":
-            d=network.measure(cfg)
-            pi=d["ping_internet"]
-            if pi and pi.get("avg_ms") is not None:
-                return True,"Rete funziona: internet %s ms, DNS %s ms, %d dispositivi visti."%(pi["avg_ms"],d["dns_ms"],len(d["devices"]))
-            return False,"Internet non raggiungibile dal Raspberry in questo momento."
+        if name=="raspberry":
+            d=raspberry.measure()
+            conn=d["connection"].get("name") or "rete non rilevata"
+            temp=("%.1f °C"%d["temp_c"]).replace(".",",") if d["temp_c"] is not None else "temperatura non rilevata"
+            router="%s ms"%d["router_ms"] if d["router_ms"] is not None else "router non raggiungibile"
+            msg="Raspberry: %s, alimentazione %s (%s), rete %s, router %s."%(
+                temp,d["power"]["label"],d["power"]["note"],conn,router)
+            return d["power"]["status"] in ("ok","sconosciuta") and d["router_ms"] is not None,msg
         if name=="lan":
             d=network.scan_lan()
             return True,"LAN funziona: %d dispositivi attivi su %s."%(len(d["devices"]),d["subnet"])
@@ -148,7 +150,7 @@ def module_state(cfg):
     add("cielo",1800,SKY.sky)
     add("stelle",300,STARS.stars)
     add("terremoti",900,lambda:sources.earthquakes(cfg))
-    add("rete",120,lambda:network.measure(cfg))
+    add("raspberry",60,raspberry.measure)
     add("lan",600,network.scan_lan)
     add("pihole",300,lambda:sources.pihole(cfg))
     add("traffico",600,lambda:sources.traffic(cfg))

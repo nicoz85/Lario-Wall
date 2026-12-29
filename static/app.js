@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"—").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmtTime=iso=>iso?new Date(iso).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"—";
 const fmtDay=iso=>new Date(iso+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"});
+const itNum=(v,dec=1)=>v===null||v===undefined?"—":Number(v).toFixed(dec).replace(".",",");
 function footer(name,m){
   const dots=views.map((v,i)=>i===index?"●":"○").join("");
   const stale=m&&m.stale?' <span class="warn">dati salvati, fonte non raggiungibile ora</span>':"";
@@ -87,19 +88,33 @@ const renderers={
   const body=d.events.length?d.events.map(e=>`<p class="sub">M ${e.magnitude} · ${esc(e.place)} · ${e.distance_km} km da Como · ${fmtTime(e.time_utc)}</p>`).join("")
     :`<p class="sub">Nessun terremoto di magnitudo ${d.min_magnitude} o più entro ${d.radius_km} km da Como negli ultimi eventi INGV.</p>`;
   return `<div class="kicker">Terremoti INGV</div><h1 class="view">Vicino a Como</h1>${body}${footer("terremoti",m)}`;},
- rete(m){const d=m.data,pg=d.ping_gateway,pi=d.ping_internet,h=d.health||{};
-  const card=(label,value,note)=>`<div class="card"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`;
-  const conn=d.connection||{};
-  return `<div class="kicker">Casa e rete · misure del Raspberry</div><h1 class="view">Rete di casa</h1>
-  <div class="grid">
-   ${card("Rete collegata",esc(conn.name||"non rilevata"),conn.type==="wifi"?"Wi-Fi"+(conn.interface?" · "+esc(conn.interface):""):conn.type==="ethernet"?"collegamento via cavo":"")}
-   ${card("Latenza router",pg&&pg.avg_ms!==null?pg.avg_ms+" ms":"—",pg?`persi ${pg.loss_percent}% · jitter ${pg.jitter_ms??"—"} ms`:"gateway non trovato")}
-   ${card("Latenza internet",pi&&pi.avg_ms!==null?pi.avg_ms+" ms":"—",pi?`persi ${pi.loss_percent}% · jitter ${pi.jitter_ms??"—"} ms`:"non raggiungibile")}
-   ${card("DNS",d.dns_ms!==null?d.dns_ms+" ms":"—","tempo di risposta")}
-   ${card("Raspberry",h.temp_c!==undefined?h.temp_c+"°C":"—",`carico ${h.load_1m??"—"} · acceso da ${h.uptime_hours??"—"} ore · disco libero ${h.disk_free_gb??"—"} GB`)}
-   ${d.wifi?card("Segnale Wi-Fi",d.wifi.signal_dbm+" dBm",esc(d.wifi.interface)):""}
+ raspberry(m){const d=m.data,conn=d.connection||{},pow=d.power||{},mem=d.memory||{},disk=d.disk||{},os=d.os||{};
+  const card=(label,value,note,cls="")=>`<div class="card"><div class="label">${label}</div><div class="value ${cls}">${value}</div><div class="note">${note}</div></div>`;
+  const netNote=[d.ip||"IP non rilevato",
+    conn.type==="wifi"?(d.signal_dbm!==null&&d.signal_dbm!==undefined?`segnale ${d.signal_dbm} dBm`:"Wi-Fi")
+      :conn.type==="ethernet"?"cavo Ethernet":""].filter(Boolean).join(" · ");
+  const up=d.uptime_seconds;
+  const upValue=up===null||up===undefined?"—":up>=86400?`${Math.floor(up/86400)} ${Math.floor(up/86400)===1?"giorno":"giorni"}`
+    :up>=3600?`${Math.floor(up/3600)} ${Math.floor(up/3600)===1?"ora":"ore"}`:`${Math.max(1,Math.floor(up/60))} minuti`;
+  const upNote=up===null||up===undefined?"non rilevato":up>=86400?`${Math.floor(up%86400/3600)} ore`
+    :up>=3600?`${Math.floor(up%3600/60)} minuti`:"appena acceso";
+  const osValue=os.name?esc(os.name)+(os.version?" "+esc(os.version):""):"—";
+  const osNote=[os.codename?esc(os.codename):"",os.bits?os.bits+" bit":""].filter(Boolean).join(" · ")||"sistema non rilevato";
+  const memTotal=mem.total_mb?(mem.total_mb>=768?Math.round(mem.total_mb/1024):itNum(mem.total_mb/1024))+" GB":"—";
+  return `<div class="kicker">Come sta il Pi sempre acceso</div><h1 class="view">Raspberry</h1>
+  <div class="grid raspberry-grid">
+   ${card("Rete",esc(conn.name||"non rilevata"),esc(netNote))}
+   ${card("Temperatura",d.temp_c!==null&&d.temp_c!==undefined?itNum(d.temp_c)+" °C":"—",esc(d.temp_label||"non rilevata"))}
+   ${card("Alimentazione",esc(pow.label||"Non rilevata"),esc(pow.note||""),pow.status==="ok"?"ok":"warn")}
+   ${card("Processore",d.cpu_ghz?itNum(d.cpu_ghz,2)+" GHz":"—","carico "+itNum(d.load_1m,2))}
+   ${card("Memoria",mem.available_mb!==undefined?mem.available_mb+" MB":"—",`liberi su ${memTotal}`)}
+   ${card("MicroSD",disk.free_gb!==undefined?itNum(disk.free_gb)+" GB":"—",`liberi su ${disk.total_gb!==undefined?itNum(disk.total_gb,0):"—"} GB`)}
+   ${card("Acceso da",upValue,upNote)}
+   ${card("Sistema",osValue,osNote)}
+   ${card("Router",d.router_ms!==null&&d.router_ms!==undefined?d.router_ms+" ms":"—",
+     d.router_ms!==null&&d.router_ms!==undefined?"latenza locale":"router non raggiungibile")}
   </div>
-  ${footer("rete",m)}`;},
+  ${footer("raspberry",m)}`;},
  lan(m){const d=m.data,devs=d.devices;
   const chips=devs.map(x=>{
     const last=x.ip.split(".").pop();
@@ -135,7 +150,7 @@ const renderers={
   if(!d.configured)return `<div class="kicker">Traffico TomTom</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza chiave sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("traffico",m)}`;
   return `<div class="kicker">Traffico TomTom · Cerro Maggiore → Como</div><div class="big">${d.minutes} min</div><p class="sub">${d.km} km · ritardo traffico ${d.delay_minutes} min</p>${footer("traffico",m)}`;}
 };
-const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e luna",cielo:"Cielo di stasera",stelle:"Stelle sopra Como",terremoti:"Terremoti",rete:"Rete",lan:"LAN",pihole:"Pi-hole",traffico:"Traffico"};
+const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e luna",cielo:"Cielo di stasera",stelle:"Stelle sopra Como",terremoti:"Terremoti",raspberry:"Raspberry",lan:"LAN",pihole:"Pi-hole",traffico:"Traffico"};
 function webcamView(m){
   const bust=Math.floor(Date.now()/120000);
   return `<div class="kicker">Webcam del lago · scatto aggiornato ogni pochi minuti</div>

@@ -2,7 +2,7 @@
 
 Schermo ambiente per la saletta: un vecchio monitor (anche VGA 4:3/5:4: il layout si adatta alla risoluzione) collegato a un Raspberry Pi 3 B+
 mostra, in rotazione lenta e con caratteri grandi leggibili da lontano, informazioni
-su Como, il lago e la rete di casa. Niente foto, niente notizie, niente notifiche.
+su Como, il lago, la rete di casa e il Raspberry stesso. Niente foto, niente notizie, niente notifiche.
 
 Stessa impostazione di Dashboard-RPi: un piccolo server Python (solo libreria
 standard) sul Raspberry e una pagina HTML/CSS/JavaScript a tutto schermo in
@@ -55,10 +55,17 @@ Attivi di default:
 - **Terremoti INGV** — solo eventi sopra la magnitudo scelta (default 2.5)
   entro 300 km da Como, con distanza.
   Fonte: [INGV, servizio ufficiale FDSN](https://webservices.ingv.it/).
-- **Casa e rete** — dispositivi visti sulla rete locale, latenza e pacchetti
-  persi verso router e internet, tempo DNS, segnale Wi-Fi se presente, salute
-  del Raspberry (temperatura, carico, disco) e nome della rete collegata
-  (SSID se Wi-Fi, cavo Ethernet se via cavo). Misure del Raspberry stesso.
+- **Raspberry** — come sta il Pi sempre acceso, in nove carte: rete collegata
+  (SSID e segnale dBm se Wi-Fi, cavo Ethernet se via cavo) con indirizzo IP,
+  temperatura, alimentazione (cali di tensione e rallentamento/throttling
+  letti da `vcgencmd get_throttled`, ora e dall'accensione), frequenza e
+  carico del processore, memoria libera, spazio libero sulla microSD,
+  da quanto è acceso, sistema (nome, numero, codename e bit, es.
+  Debian 12 Bookworm · 64 bit) e latenza verso il router. Solo misure
+  locali del Raspberry; si attiva e disattiva dalla configurazione come
+  gli altri moduli e sta in rotazione al posto della vecchia pagina
+  Casa e rete (chi l'aveva spenta ritrova spenta anche questa).
+- **LAN** — dispositivi attivi sulla rete di casa (scansione del Raspberry).
 
 Spenti di default, fuori dalla rotazione finché non li attivi tu:
 

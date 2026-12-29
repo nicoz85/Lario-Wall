@@ -10,7 +10,7 @@ MODULES={
  "cielo":{"label":"Cielo di stasera (Luna, pianeti, ISS)","default":True},
  "stelle":{"label":"Stelle sopra Como (mappa)","default":True},
  "terremoti":{"label":"Terremoti INGV sopra soglia","default":True},
- "rete":{"label":"Casa e rete (misure del Raspberry)","default":True},
+ "raspberry":{"label":"Raspberry (come sta il Pi sempre acceso)","default":True},
  "lan":{"label":"Dispositivi sulla rete di casa (LAN)","default":True},
  "pihole":{"label":"Pi-hole (spento per ora)","default":False},
  "traffico":{"label":"Traffico TomTom (spento per ora)","default":False},
@@ -46,8 +46,15 @@ def _merge(base,over):
     return out
 def load_config(path=CONFIG_PATH):
     try:
-        with open(path,encoding="utf-8") as f: return _merge(DEFAULTS,json.load(f))
+        with open(path,encoding="utf-8") as f: saved=json.load(f)
     except Exception: return copy.deepcopy(DEFAULTS)
+    # Migrazione: la vecchia pagina "Casa e rete" (rete) e' diventata
+    # "Raspberry": chi l'aveva spenta non se la ritrova accesa.
+    if isinstance(saved,dict) and isinstance(saved.get("modules"),dict):
+        mods=saved["modules"]
+        if "raspberry" not in mods and isinstance(mods.get("rete"),bool):
+            mods["raspberry"]=mods["rete"]
+    return _merge(DEFAULTS,saved)
 def save_config(cfg,path=CONFIG_PATH):
     tmp=path+".tmp"
     with open(tmp,"w",encoding="utf-8") as f: json.dump(cfg,f,ensure_ascii=False,indent=2)

@@ -133,7 +133,7 @@ class LanTests(unittest.TestCase):
 class RendererTests(unittest.TestCase):
     def test_all_renderers_present(self):
         js=open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"static/app.js")).read()
-        for name in ["meteo","aria","lago","fine_settimana","sole_luna","cielo","terremoti","rete","lan","pihole","traffico"]:
+        for name in ["meteo","aria","lago","fine_settimana","sole_luna","cielo","terremoti","raspberry","lan","pihole","traffico"]:
             self.assertIn(name+"(m){",js)
         lan=js[js.index(" lan(m){"):js.index(" pihole(m){")]
         self.assertNotIn("s.queries",lan)
@@ -213,4 +213,77 @@ class StelleOnlineReteTests(unittest.TestCase):
         self.assertIn(" stelle(m){",js);self.assertIn('footer("stelle",m)',js)
         self.assertIn("/api/online",js);self.assertIn("30000",js)
         self.assertIn('id="online"',html);self.assertNotIn("ONLINE",js);self.assertIn("is-online",js);self.assertIn("is-offline",js)
-        self.assertIn("Rete collegata",js)
+        self.assertIn(" raspberry(m){",js)
+
+
+class RaspberryTests(unittest.TestCase):
+    def test_module_replaces_rete_and_toggle(self):
+        self.assertTrue(DEFAULTS["modules"]["raspberry"])
+        self.assertNotIn("rete",DEFAULTS["modules"])
+        cfg=copy.deepcopy(DEFAULTS)
+        applied=apply_settings(cfg,{"modules":{"raspberry":False,"rete":True}})
+        self.assertEqual(applied,["modules.raspberry"])
+        self.assertFalse(cfg["modules"]["raspberry"])
+    def test_old_rete_toggle_migrates(self):
+        import json,tempfile
+        from app.config import load_config
+        with tempfile.NamedTemporaryFile("w",suffix=".json",delete=False) as f:
+            json.dump({"modules":{"rete":False}},f); path=f.name
+        try:
+            self.assertFalse(load_config(path)["modules"]["raspberry"])
+        finally:
+            os.unlink(path)
+    def test_parse_throttled(self):
+        from app import raspberry
+        ok=raspberry.parse_throttled("throttled=0x0")
+        self.assertEqual(ok["status"],"ok");self.assertEqual(ok["label"],"OK")
+        self.assertIn("nessun calo",ok["note"])
+        now=raspberry.parse_throttled("throttled=0x50005")
+        self.assertEqual(now["status"],"problema")
+        self.assertTrue(any("tensione" in x for x in now["now"]))
+        past=raspberry.parse_throttled("throttled=0x10000")
+        self.assertEqual(past["status"],"passato")
+        self.assertIsNone(raspberry.parse_throttled("niente"))
+    def test_parse_meminfo_and_os(self):
+        from app import raspberry
+        mem=raspberry.parse_meminfo("MemTotal:        948000 kB\nMemAvailable:    626688 kB\n")
+        self.assertEqual(mem["available_mb"],612)
+        osrel=raspberry.parse_os_release(
+            'NAME="Debian GNU/Linux"\nVERSION_ID="12"\nVERSION_CODENAME=bookworm\n',
+            machine="aarch64")
+        self.assertEqual(osrel,{"name":"Debian","version":"12","codename":"Bookworm","bits":64})
+        os32=raspberry.parse_os_release(
+            'NAME="Debian GNU/Linux"\nVERSION_ID="11"\nVERSION_CODENAME=bullseye\n',
+            machine="armv7l",bits=32)
+        self.assertEqual(os32["bits"],32);self.assertEqual(os32["codename"],"Bullseye")
+    def test_measure_shape(self):
+        from app import raspberry
+        d=raspberry.measure()
+        for key in ("connection","ip","signal_dbm","temp_c","power","cpu_ghz",
+                    "load_1m","memory","disk","uptime_seconds","os","router_ms"):
+            self.assertIn(key,d)
+        self.assertIn(d["connection"]["type"],("wifi","ethernet","sconosciuta"))
+        if d["connection"]["type"]=="ethernet":
+            self.assertIsNone(d["signal_dbm"])
+    def test_raspberry_in_state_and_check(self):
+        from app import server
+        cfg=copy.deepcopy(DEFAULTS)
+        for k in cfg["modules"]:
+            if k!="raspberry": cfg["modules"][k]=False
+        out=server.module_state(cfg)
+        self.assertEqual(list(out),["raspberry"])
+        self.assertIn("power",out["raspberry"]["data"])
+        ok,msg=server.check_source("raspberry",cfg)
+        self.assertIn("Raspberry:",msg);self.assertIn("alimentazione",msg)
+    def test_frontend_raspberry_cards(self):
+        root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        js=open(os.path.join(root,"static/app.js")).read()
+        css=open(os.path.join(root,"static/style.css")).read()
+        block=js[js.index(" raspberry(m){"):js.index(" lan(m){")]
+        for marker in ("Come sta il Pi sempre acceso","Raspberry","Rete","Temperatura",
+                       "Alimentazione","Processore","Memoria","MicroSD","Acceso da",
+                       "Sistema","Router","cavo Ethernet",'footer("raspberry",m)'):
+            self.assertIn(marker,block)
+        self.assertNotIn("Casa e rete",js)
+        self.assertIn('body[data-view="raspberry"] .grid.raspberry-grid',css)
+        self.assertIn("repeat(3,minmax(0,1fr))",css)
