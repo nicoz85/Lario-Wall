@@ -12,7 +12,7 @@ STARS=StarsService({"timezone":"Europe/Rome"})
 ONLINE=ConnectivityService()
 SOURCES={"meteo":"Open-Meteo (modelli meteo europei)","aria":"Open-Meteo / CAMS Copernicus",
 "lago":"ARPA Lombardia, open data Regione Lombardia","fine_settimana":"Open-Meteo",
-"sole_luna":"Calcolo locale sul Raspberry","cielo":"Calcoli locali · dati orbitali CelesTrak",
+"sole_luna":"Calcolo locale · UV massimo Open-Meteo","cielo":"Calcoli locali · dati orbitali CelesTrak",
 "stelle":"Calcolo locale per Como · stelle brillanti, selezione manuale","terremoti":"INGV, servizio ufficiale FDSN",
 "raspberry":"Misure locali del Raspberry","pihole":"Pi-hole locale","traffico":"TomTom Traffic",
 "webcam":"Valtline Webcam (scatti)","lan":"Scansione attiva del Raspberry sulla rete di casa"}
@@ -54,7 +54,11 @@ def check_source(name,cfg):
                 p=cfg["places"][key]; sources.shape_weather(sources.weather(p),p)
             return True,"Fine settimana funziona: Como e Sondrio rispondono."
         if name=="sole_luna":
-            return True,"Calcolo locale attivo: nessuna fonte esterna da raggiungere."
+            try:
+                uv=sources.uv_max(como)
+                return True,"Sole e festività funziona: calcoli locali attivi, UV massimo oggi %s (%s)."%(str(uv["uv_max"]).replace(".",","),uv["uv_label"])
+            except Exception:
+                return False,"Calcoli locali attivi, ma la fonte UV Open-Meteo non risponde ora: la pagina resta con i dati del Sole."
         if name=="cielo":
             d=SKY.sky()
             iss=d["iss"]
@@ -142,11 +146,15 @@ def module_state(cfg):
             result.append({"place":p["name"],"days":w["days"]})
         return {"places":result}
     add("fine_settimana",3600,weekend)
-    if mods.get("sole_luna"):
-        offset=now.utcoffset().total_seconds()/3600
-        out["sole_luna"]={"data":{"sun":astro.sun_times(now.date(),como["lat"],como["lon"],offset),
-            "moon":astro.moon_phase(now),"holidays":astro.next_holidays(now.date())},
-            "updated_at":now.isoformat(),"stale":False,"error":None,"source":SOURCES["sole_luna"]}
+    def sole_festivita():
+        moment=datetime.now(TZ)
+        offset=moment.utcoffset().total_seconds()/3600
+        try: uv=sources.uv_max(como)
+        except Exception: uv={"uv_max":None,"uv_label":None}
+        return {"sun":astro.sun_day(moment.date(),como["lat"],como["lon"],offset),
+                "uv":uv,"season":astro.next_season(moment.date()),
+                "holidays":astro.next_holidays(moment.date(),count=4)}
+    add("sole_luna",1800,sole_festivita)
     add("cielo",1800,SKY.sky)
     add("stelle",300,STARS.stars)
     add("terremoti",900,lambda:sources.earthquakes(cfg))

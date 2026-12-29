@@ -35,10 +35,14 @@ Attivi di default:
   dataset «Dati sensori meteo», sensore 8386.
 - **Meteo del fine settimana** — Como e Sondrio (Valtellina), 7 giorni.
   Fonte: Open-Meteo.
-- **Sole, luna e festività** — alba, tramonto, fase lunare, festività italiane
-  e patroni Sant'Abbondio (31 agosto) e Sant'Ambrogio (7 dicembre).
-  Calcolo locale sul Raspberry, nessuna rete.
-- **Cielo di stasera** — Luna con fase, illuminazione e orari di sorgere
+- **Sole e festività** — Alba e Tramonto in due quadranti grandi, durata
+  del giorno, mezzogiorno solare, crepuscolo civile serale, UV massimo
+  di oggi, prossimo equinozio o solstizio con conto alla rovescia e
+  prossime festività italiane con patroni Sant'Abbondio (31 agosto) e
+  Sant'Ambrogio (7 dicembre). Calcoli locali sul Raspberry; solo l'UV
+  massimo viene da Open-Meteo, senza chiave, e se la fonte non risponde
+  la pagina resta con i dati del Sole. Niente Luna qui: sta in Cielo.
+- **Cielo di stasera** — Luna con fase, illuminazione, età e orari di sorgere
   e calare, pianeti visibili dopo il tramonto con direzione indicativa,
   prossimo sciame di stelle cadenti e prossimo passaggio visibile della
   Stazione Spaziale (ISS) sopra Como. Calcoli locali sul Raspberry; dati

@@ -33,12 +33,19 @@ const renderers={
   const rows=places[0].days.slice(0,7).map((day,i)=>`<tr><td>${fmtDay(day.date)}</td>${places.map(p=>{const x=p.days[i];return `<td>${x.min}°/${x.max}° ${esc(x.label)}</td>`;}).join("")}</tr>`).join("");
   return `<div class="kicker">Prossimi giorni</div><h1 class="view">Lago e Valtellina</h1>
   <table><tr><th></th>${places.map(p=>`<th>${esc(p.place)}</th>`).join("")}</tr>${rows}</table>${footer("fine_settimana",m)}`;},
- sole_luna(m){const d=m.data;
-  return `<div class="kicker">Sole, luna e festività</div>
-  <div class="grid">
-   <div class="card"><div class="label">Alba / tramonto a Como</div><div class="value">${d.sun.sunrise} / ${d.sun.sunset}</div></div>
-   <div class="card"><div class="label">${esc(d.moon.name)}</div><div class="value">${d.moon.illumination_percent}%</div><div class="note">illuminazione · età ${d.moon.age_days} giorni</div></div>
-   <div class="card"><div class="label">Prossime festività</div>${d.holidays.map(h=>`<div class="note">${fmtDay(h.date)} — ${esc(h.name)}${h.days===0?" (oggi)":h.days===1?" (domani)":` (tra ${h.days} giorni)`}</div>`).join("")}</div>
+ sole_luna(m){const d=m.data,sun=d.sun||{},uv=d.uv||{},season=d.season||{};
+  const card=(label,value,note,cls="")=>`<div class="card ${cls}"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note}</div></div>`;
+  const seasonDays=season.days===0?"oggi":season.days===1?"domani":`tra ${season.days} giorni`;
+  return `<div class="kicker">Sole e festività · Como</div>
+  <div class="grid sole-grid">
+   ${card("Alba",esc(sun.sunrise||"—"),"il Sole sorge","sole-main")}
+   ${card("Tramonto",esc(sun.sunset||"—"),"il Sole cala","sole-main")}
+   ${card("Durata del giorno",esc(sun.day_length||"—"),"dall'alba al tramonto")}
+   ${card("Mezzogiorno solare",esc(sun.solar_noon||"—"),"Sole più alto")}
+   ${card("Crepuscolo",esc(sun.civil_dusk||"—"),"poi fa davvero buio")}
+   ${card("UV massimo oggi",uv.uv_max===null||uv.uv_max===undefined?"—":itNum(uv.uv_max),esc(uv.uv_label||"fonte UV non disponibile"))}
+   ${card("Prossima stagione",esc(season.name||"—"),season.date?`${fmtDay(season.date)} · ${seasonDays}`:"","sole-season")}
+   <div class="card sole-holidays"><div class="label">Prossime festività</div>${(d.holidays||[]).map(h=>`<div class="note">${fmtDay(h.date)} — ${esc(h.name)}${h.days===0?" (oggi)":h.days===1?" (domani)":` (tra ${h.days} giorni)`}</div>`).join("")}</div>
   </div>${footer("sole_luna",m)}`;},
  cielo(m){const d=m.data,mo=d.moon,iss=d.iss,sh=d.shower;
   const frac=mo.fraction??0.5,waxing=frac<=0.5;
@@ -58,7 +65,7 @@ const renderers={
   <div class="grid cielo-grid">
    <div class="card cielo-moon">${moonSvg}<div>
      <div class="label">Luna</div><div class="value">${esc(mo.phase)}</div>
-     <div class="note">${mo.illumination_percent}% illuminata · sorge ${mo.rise||"—"} · cala ${mo.set||"—"}</div></div></div>
+     <div class="note">${mo.illumination_percent}% illuminata · età ${itNum(mo.age_days)} giorni · sorge ${mo.rise||"—"} · cala ${mo.set||"—"}</div></div></div>
    <div class="card"><div class="label">Pianeti dopo il tramonto (${esc(d.planets_at||"")})</div>${planets}
      <div class="note muted">Direzioni indicative, precisione da dashboard.</div></div>
    <div class="card"><div class="label">Stelle cadenti</div><div class="value">${esc(sh.name)}</div>
@@ -150,7 +157,7 @@ const renderers={
   if(!d.configured)return `<div class="kicker">Traffico TomTom</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza chiave sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("traffico",m)}`;
   return `<div class="kicker">Traffico TomTom · Cerro Maggiore → Como</div><div class="big">${d.minutes} min</div><p class="sub">${d.km} km · ritardo traffico ${d.delay_minutes} min</p>${footer("traffico",m)}`;}
 };
-const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e luna",cielo:"Cielo di stasera",stelle:"Stelle sopra Como",terremoti:"Terremoti",raspberry:"Raspberry",lan:"LAN",pihole:"Pi-hole",traffico:"Traffico"};
+const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e festività",cielo:"Cielo di stasera",stelle:"Stelle sopra Como",terremoti:"Terremoti",raspberry:"Raspberry",lan:"LAN",pihole:"Pi-hole",traffico:"Traffico"};
 function webcamView(m){
   const bust=Math.floor(Date.now()/120000);
   return `<div class="kicker">Webcam del lago · scatto aggiornato ogni pochi minuti</div>

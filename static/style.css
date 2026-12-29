@@ -45,8 +45,6 @@ body.dim #stage{filter:brightness(.45)}
   .clock{font-size:clamp(64px,19vmin,210px)}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6vmin;margin-top:2vh}
   body[data-view="aria"] .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  body[data-view="sole_luna"] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  body[data-view="sole_luna"] .card:last-child{grid-column:1/-1}
   .card{padding:1.4vh 1.6vw}
   .card .value{font-size:clamp(26px,5.6vmin,58px)}
   table{font-size:clamp(17px,3.3vmin,34px)}
@@ -164,4 +162,22 @@ body.eink[data-view="raspberry"] .value.ok{color:#1e6b2e}
   body[data-view="raspberry"] .card{padding:1.1vh 1.2vw}
   body[data-view="raspberry"] .card .value{font-size:clamp(20px,4.4vmin,40px)}
   body[data-view="raspberry"] .card .note{font-size:clamp(13px,2.4vmin,21px)}
+}
+
+/* Sole e festività: Alba/Tramonto protagonisti, poi dati del giorno. */
+body[data-view="sole_luna"] .grid.sole-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6vmin;margin-top:2vh}
+body[data-view="sole_luna"] .sole-main{grid-column:span 2}
+body[data-view="sole_luna"] .sole-main .value{font-size:clamp(44px,9vmin,110px)}
+body[data-view="sole_luna"] .sole-season{grid-column:span 2}
+body[data-view="sole_luna"] .sole-holidays{grid-column:span 2}
+body[data-view="sole_luna"] .sole-season .value{font-size:clamp(24px,4.6vmin,52px)}
+body[data-view="sole_luna"] .card{padding:1.5vh 1.4vw}
+body[data-view="sole_luna"] .card .value{font-size:clamp(24px,5vmin,56px)}
+body[data-view="sole_luna"] .card .note{font-size:clamp(15px,2.7vmin,28px)}
+body[data-view="sole_luna"] .card.sole-main .value{font-size:clamp(48px,9.5vmin,120px)}
+@media (max-height:650px){
+  body[data-view="sole_luna"] .card{padding:1vh 1.2vw}
+  body[data-view="sole_luna"] .sole-main .value{font-size:clamp(36px,8vmin,64px)}
+  body[data-view="sole_luna"] .card .value{font-size:clamp(20px,4.4vmin,40px)}
+  body[data-view="sole_luna"] .card .note{font-size:clamp(13px,2.4vmin,21px)}
 }

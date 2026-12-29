@@ -6,7 +6,7 @@ MODULES={
  "aria":{"label":"Aria, pollini e UV","default":True},
  "lago":{"label":"Livello del lago di Como","default":True},
  "fine_settimana":{"label":"Meteo del fine settimana","default":True},
- "sole_luna":{"label":"Sole, luna e festività","default":True},
+ "sole_luna":{"label":"Sole e festività","default":True},
  "cielo":{"label":"Cielo di stasera (Luna, pianeti, ISS)","default":True},
  "stelle":{"label":"Stelle sopra Como (mappa)","default":True},
  "terremoti":{"label":"Terremoti INGV sopra soglia","default":True},

@@ -116,7 +116,7 @@ Pulsante con l'ingranaggio in alto a destra sullo schermo (col mouse).
 Da lì, con salvataggio immediato sul Raspberry:
 
 - Moduli singoli on/off: Como ora, Aria/pollini/UV, Livello del lago,
-  Fine settimana, Sole/luna/festività, Cielo di stasera, Stelle sopra Como,
+  Fine settimana, Sole e festività, Cielo di stasera, Stelle sopra Como,
   Terremoti INGV, Raspberry, LAN,
   Pi-hole, Traffico TomTom. Un modulo spento non viene proprio
   interrogato e non entra in rotazione.
@@ -141,7 +141,13 @@ Da lì, con salvataggio immediato sul Raspberry:
   nelle ore di luce, niente video e poca banda; ogni webcam
   selezionata entra in rotazione con la sua vista. Di default sono
   accese Brunate, Sala Comacina e Tremezzo.
-- Cielo di stasera: Luna (fase, percentuale illuminata, ora in cui
+- Sole e festività: Alba e Tramonto grandi, durata del giorno,
+  mezzogiorno solare, crepuscolo serale (quando fa davvero buio),
+  UV massimo di oggi da Open-Meteo senza chiave, prossimo equinozio
+  o solstizio con conto alla rovescia e prossime festività con
+  patroni. Calcoli locali; se la fonte UV non risponde, la pagina
+  resta con i dati del Sole. La Luna non sta qui: sta in Cielo.
+- Cielo di stasera: Luna (fase, percentuale illuminata, età, ora in cui
   sorge e cala), pianeti visibili dopo il tramonto con direzione
   indicativa, prossimo sciame di stelle cadenti e prossimo passaggio
   visibile della Stazione Spaziale (ISS) sopra Como. Luna, pianeti e

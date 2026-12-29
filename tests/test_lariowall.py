@@ -40,6 +40,25 @@ class AstroTests(unittest.TestCase):
     def test_sun(self):
         s=astro.sun_times(date(2026,12,26),45.8081,9.0852,1)
         self.assertTrue(s["sunrise"]<"09:00");self.assertTrue(s["sunset"]>"16:00")
+    def test_sun_day_winter_como(self):
+        d=astro.sun_day(date(2026,12,29),45.8081,9.0852,1)
+        self.assertTrue(d["sunrise"]<d["solar_noon"]<d["sunset"]<d["civil_dusk"])
+        self.assertIn("8 ore",d["day_length"])
+    def test_next_season(self):
+        season=astro.next_season(date(2026,12,29))
+        self.assertEqual(season["name"],"Equinozio di primavera")
+        self.assertTrue(season["date"].startswith("2027-03-"))
+        self.assertGreater(season["days"],70)
+    def test_sole_page_has_no_moon_cielo_has_age(self):
+        root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        js=open(os.path.join(root,"static/app.js"),encoding="utf-8").read()
+        sole=js[js.index(" sole_luna(m){"):js.index(" cielo(m){")]
+        self.assertIn("Sole e festività",sole)
+        self.assertNotIn("Luna",sole);self.assertNotIn("moon",sole)
+        for marker in ("Alba","Tramonto","Durata del giorno","Mezzogiorno solare","Crepuscolo","UV massimo oggi","Prossima stagione","Prossime festività"):
+            self.assertIn(marker,sole)
+        cielo=js[js.index(" cielo(m){"):js.index(" stelle(m){")]
+        self.assertIn("età",cielo);self.assertIn("age_days",cielo)
 class ParserTests(unittest.TestCase):
     def test_ping(self):
         text="5 packets transmitted, 5 received, 0% packet loss, time 4005ms\nrtt min/avg/max/mdev = 1.0/2.5/4.0/0.9 ms"

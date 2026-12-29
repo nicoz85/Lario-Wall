@@ -35,6 +35,17 @@ def shape_weather(raw,place):
       "wind_kmh":round(c["wind_speed_10m"]),"gusts_kmh":round(c["wind_gusts_10m"]),
       "precipitation_mm":c["precipitation"],"days":days,
       "sunrise":d["sunrise"][0][-5:],"sunset":d["sunset"][0][-5:]}
+def uv_max(place):
+    """UV massimo previsto oggi a Como (Open-Meteo, nessuna chiave)."""
+    q=urllib.parse.urlencode({"latitude":place["lat"],"longitude":place["lon"],
+      "timezone":"Europe/Rome","daily":"uv_index_max","forecast_days":1})
+    raw=fetch_json("https://api.open-meteo.com/v1/forecast?"+q)
+    values=(raw.get("daily") or {}).get("uv_index_max") or []
+    value=values[0] if values else None
+    if value is None: raise ValueError("UV non disponibile")
+    label=("basso" if value<3 else "moderato" if value<6 else
+           "alto" if value<8 else "molto alto" if value<11 else "estremo")
+    return {"uv_max":round(value,1),"uv_label":label}
 def air(place):
     q=urllib.parse.urlencode({"latitude":place["lat"],"longitude":place["lon"],"timezone":"Europe/Rome",
       "current":"european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,uv_index,birch_pollen,grass_pollen,olive_pollen,ragweed_pollen,alder_pollen,mugwort_pollen"})
