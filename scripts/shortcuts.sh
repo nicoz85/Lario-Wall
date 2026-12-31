@@ -10,7 +10,7 @@ cat > "$DESKTOP_DIR/Lario-Wall.desktop" <<EOF
 Type=Application
 Name=Lario-Wall
 Comment=Apri la dashboard Lario-Wall a tutto schermo
-Exec=/bin/bash $DIR/scripts/kiosk.sh
+Exec=/bin/bash $DIR/scripts/autostart.sh --manual
 Icon=video-display
 Terminal=false
 Categories=Utility;

@@ -2,7 +2,7 @@ import json,os,subprocess,urllib.error
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from zoneinfo import ZoneInfo
-from . import astro,consumi,network,raspberry,sky,sources
+from . import astro,autostart,consumi,network,raspberry,sky,sources
 from .connectivity import ConnectivityService
 from .stars import StarsService
 from .config import ROOT,WEBCAMS,apply_settings,load_config,public_config,save_config
@@ -132,6 +132,10 @@ def start_update():
     subprocess.Popen(["bash","scripts/update.sh"],cwd=ROOT,stdout=log,stderr=log,
                      stdin=subprocess.DEVNULL,start_new_session=True)
 def exit_kiosk():
+    # Flag first: the autostart supervisor must know this exit is wanted
+    # and stay on the desktop instead of relaunching Chromium.
+    try: autostart.mark_intentional_exit()
+    except OSError: pass
     # Only the dedicated Lario-Wall Chromium profile, nothing else.
     subprocess.run(["pkill","-f","lariowall-chromium"],capture_output=True,timeout=5)
 def module_state(cfg):
@@ -177,6 +181,8 @@ def module_state(cfg):
                     "image_url":"https://webcam.valtline.it/api/webcam/%s/latest"%cam["slug"]},
                     "updated_at":now.isoformat(),"stale":False,"error":None,"source":SOURCES["webcam"]}
     return out
+def settings_payload(cfg):
+    return {**public_config(cfg),**autostart.autostart_status(cfg)}
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args): pass
     def send_json(self,obj,code=200):
@@ -186,7 +192,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         cfg=load_config()
         if self.path=="/api/health": return self.send_json({"ok":True,"version":version()})
-        if self.path=="/api/settings": return self.send_json({**public_config(cfg),"version":version()})
+        if self.path=="/api/settings": return self.send_json({**settings_payload(cfg),"version":version()})
         if self.path=="/api/version": return self.send_json(version_info())
         if self.path=="/api/online": return self.send_json(ONLINE.online())
         if self.path=="/api/update-check": return self.send_json(update_check())
@@ -194,7 +200,7 @@ class Handler(BaseHTTPRequestHandler):
             name=self.path.split("/")[-1]; ok,msg=check_source(name,cfg)
             return self.send_json({"ok":ok,"module":name,"message":msg})
         if self.path=="/api/state":
-            return self.send_json({"now":datetime.now(TZ).isoformat(),"settings":public_config(cfg),
+            return self.send_json({"now":datetime.now(TZ).isoformat(),"settings":settings_payload(cfg),
                                    "version":version(),"modules":module_state(cfg)})
         path="/index.html" if self.path in ("/","/config") else self.path.split("?")[0]
         full=os.path.normpath(os.path.join(ROOT,"static",path.lstrip("/")))
@@ -214,7 +220,18 @@ class Handler(BaseHTTPRequestHandler):
             length=int(self.headers.get("Content-Length",0)); payload=json.loads(self.rfile.read(length) or b"{}")
         except Exception: return self.send_json({"error":"richiesta non valida"},400)
         cfg=load_config(); applied=apply_settings(cfg,payload); save_config(cfg)
-        return self.send_json({"ok":True,"applied":applied,"settings":public_config(cfg)})
+        message=None
+        if "startup.autostart" in applied:
+            enabled=bool(cfg.get("startup",{}).get("autostart",True))
+            try:
+                autostart.sync_autostart(enabled)
+                message=("Avvio automatico acceso: Lario-Wall partira' da sola al prossimo login sul desktop."
+                         if enabled else
+                         "Avvio automatico spento: al prossimo login restera' il desktop. La dashboard aperta ora non viene chiusa.")
+            except OSError:
+                message="Interruttore salvato, ma non sono riuscito ad aggiornare il file di avvio automatico sul Raspberry."
+        return self.send_json({"ok":True,"applied":applied,"message":message,
+                               "settings":settings_payload(cfg)})
 def main():
     port=int(os.environ.get("LARIO_WALL_PORT","8766"))
     print("Lario-Wall su http://127.0.0.1:%d"%port,flush=True)

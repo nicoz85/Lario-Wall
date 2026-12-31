@@ -364,3 +364,70 @@ class ConsumiTests(unittest.TestCase):
                        'id="power-raspberry"','id="power-monitor"'):
             self.assertIn(marker,html)
         self.assertIn('body[data-view="consumi"]',css)
+
+class AutostartTests(unittest.TestCase):
+    def test_default_on_public_and_whitelist(self):
+        self.assertEqual(DEFAULTS["startup"],{"autostart":True})
+        self.assertEqual(public_config(copy.deepcopy(DEFAULTS))["startup"],
+                         {"autostart":True})
+        cfg=copy.deepcopy(DEFAULTS)
+        applied=apply_settings(cfg,{"startup":{"autostart":False,"altro":True}})
+        self.assertEqual(applied,["startup.autostart"])
+        self.assertFalse(cfg["startup"]["autostart"])
+        applied=apply_settings(cfg,{"startup":{"autostart":"si"}})
+        self.assertEqual(applied,[])
+        self.assertFalse(cfg["startup"]["autostart"])
+    def test_sync_on_off_creates_and_removes_xdg_file(self):
+        import tempfile
+        from app import autostart
+        with tempfile.TemporaryDirectory() as home:
+            status=autostart.sync_autostart(True,root="/home/pi/Lario-Wall",home=home)
+            path=os.path.join(home,".config","autostart","lariowall.desktop")
+            self.assertTrue(status["file_present"])
+            self.assertTrue(os.path.isfile(path))
+            text=open(path,encoding="utf-8").read()
+            self.assertIn("Exec=/bin/bash /home/pi/Lario-Wall/scripts/autostart.sh",text)
+            self.assertIn("X-GNOME-Autostart-Delay=5",text)
+            # Riaccendere ripara/riscrive lo stesso file, senza duplicati.
+            autostart.sync_autostart(True,root="/home/pi/Lario-Wall",home=home)
+            self.assertEqual(os.listdir(os.path.dirname(path)),["lariowall.desktop"])
+            status=autostart.sync_autostart(False,root="/home/pi/Lario-Wall",home=home)
+            self.assertFalse(status["file_present"])
+            self.assertFalse(os.path.exists(path))
+            # Spegnere di nuovo non e' un errore.
+            autostart.sync_autostart(False,root="/home/pi/Lario-Wall",home=home)
+    def test_intentional_exit_flag(self):
+        import tempfile
+        from app import autostart
+        with tempfile.TemporaryDirectory() as root:
+            path=autostart.mark_intentional_exit(root=root)
+            self.assertEqual(path,os.path.join(root,"data",".uscita-intenzionale"))
+            self.assertTrue(os.path.isfile(path))
+    def test_install_and_supervisor_respect_switch(self):
+        root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        install=open(os.path.join(root,"scripts","install.sh"),encoding="utf-8").read()
+        supervisor=open(os.path.join(root,"scripts","autostart.sh"),encoding="utf-8").read()
+        shortcuts=open(os.path.join(root,"scripts","shortcuts.sh"),encoding="utf-8").read()
+        server=open(os.path.join(root,"app","server.py"),encoding="utf-8").read()
+        # Install/update: acceso crea, spento rimuove e non ricrea.
+        self.assertIn('cfg.get("startup", {}).get("autostart", True)',install)
+        self.assertIn('cat > "$HOME/.config/autostart/lariowall.desktop"',install)
+        self.assertIn('rm -f "$HOME/.config/autostart/lariowall.desktop"',install)
+        self.assertIn("scripts/autostart.sh",install)
+        # Supervisore: health locale, tetto anti-loop, flag uscita, manual.
+        for marker in ("--manual","/api/health",".uscita-intenzionale",
+                       "5 volte in 10 minuti","autostart_enabled",
+                       "scripts/kiosk.sh","lariowall-autostart.log"):
+            self.assertIn(marker,supervisor)
+        self.assertIn("scripts/autostart.sh --manual",shortcuts)
+        self.assertIn("mark_intentional_exit",server)
+        self.assertIn("sync_autostart(enabled)",server)
+    def test_frontend_switch(self):
+        root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        html=open(os.path.join(root,"static","index.html"),encoding="utf-8").read()
+        js=open(os.path.join(root,"static","app.js"),encoding="utf-8").read()
+        for marker in ("Avvio automatico",'id="autostart"','id="autostart-state"',
+                       "salto di corrente","resta il desktop"):
+            self.assertIn(marker,html)
+        self.assertIn('startup:{autostart:enabled}',js)
+        self.assertIn('$("autostart").checked',js)

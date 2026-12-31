@@ -92,10 +92,17 @@ latenza. Latenza, jitter, pacchetti persi e DNS danno già il quadro della linea
 
 ## Configurazione
 
-Dalla pagina ⚙: moduli singoli on/off, sfondo (Automatico / E-ink grigio /
-Nero, mai bianco luminoso), secondi per vista, luminosità, attenuazione serale,
-standby notturno con risveglio a mouse o tasto, potenze stimate di Raspberry e monitor per la pagina Consumi, magnitudo minima terremoti e
-versione installata. Le modifiche si salvano subito in `config.json` sul
+Dalla pagina ⚙: avvio automatico on/off (acceso di default: al login
+sul desktop, anche dopo un salto di corrente, Chromium kiosk si riapre
+da solo tramite un supervisore leggero che aspetta il backend locale,
+rilancia Chromium se cade con un tetto anti-loop e resta sul desktop
+se l'uscita è intenzionale; spento, al login resta il desktop e
+installazione/aggiornamenti non lo riaccendono), moduli singoli on/off,
+sfondo (Automatico / E-ink grigio / Nero, mai bianco luminoso), secondi
+per vista, luminosità, attenuazione serale, standby notturno con
+risveglio a mouse o tasto, potenze stimate di Raspberry e monitor per
+la pagina Consumi, magnitudo minima terremoti e versione installata.
+Le modifiche si salvano subito in `config.json` sul
 Raspberry, con una lista chiusa di impostazioni consentite: chiavi e password
 non passano mai dalla pagina e non vengono mai mostrate.
 
@@ -127,7 +134,9 @@ Nella pagina di configurazione (ingranaggio, solo mouse): sezione
 risposta in parole semplici; sezione **Versione e aggiornamenti** con
 versione installata, controllo su GitHub e pulsante **Aggiorna ora**
 che aggiorna senza chiudere la dashboard; pulsante **Esci al
-desktop** per uscire dal kiosk senza tastiera.
+desktop** per uscire dal kiosk senza tastiera. L'uscita intenzionale
+non viene rilanciata dal supervisore di avvio automatico: per rientrare
+si usa il collegamento Lario-Wall sul desktop.
 
 ## Webcam del lago
 

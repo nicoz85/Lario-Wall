@@ -81,6 +81,11 @@ Lo script:
 - crea config.json dai valori di default, se non esiste già (permessi 600);
 - installa e avvia il servizio utente "lariowall" (parte da solo a ogni
   accensione, si riavvia da solo se cade);
+- imposta l'avvio automatico grafico secondo l'interruttore in
+  Configurazione (acceso di default): crea il file
+  .config/autostart/lariowall.desktop nella home, che al login sul
+  desktop lancia un supervisore leggero; se l'interruttore e' spento,
+  rimuove quel file e non lo ricrea, nemmeno durante gli aggiornamenti;
 - crea sul desktop i collegamenti "Lario-Wall" e "Aggiorna Lario-Wall";
 - prova a disattivare lo spegnimento automatico dello schermo per la
   sessione corrente (attenuazione serale e standby notturno li gestisce
@@ -93,9 +98,16 @@ Display, Screen Blanking: Disabilita. Poi riavvia.
 
 5. PRIMO AVVIO E CONTROLLO DI SALUTE
 ------------------------------------
-Apri il collegamento "Lario-Wall" sul desktop: Chromium parte a tutto
-schermo (profilo dedicato, anche se Chromium è già aperto in un'altra
-finestra) e le viste iniziano a ruotare.
+Con l'avvio automatico acceso (default), al login sul desktop Chromium
+parte da solo a tutto schermo: anche dopo un salto di corrente, appena
+il Raspberry torna al desktop, Lario-Wall si riapre senza toccare nulla.
+Il supervisore aspetta che il servizio locale risponda, rilancia
+Chromium se cade (massimo 5 volte in 10 minuti, poi lascia il desktop)
+e non rilancia se sei uscito tu con "Esci al desktop".
+Con l'avvio automatico spento in Configurazione, al login resta il
+desktop: apri il collegamento "Lario-Wall" quando vuoi tu. In entrambi
+i casi Chromium usa un profilo dedicato, anche se e' gia' aperto in
+un'altra finestra, e le viste iniziano a ruotare.
 
 Controllo di salute dal terminale:
 
@@ -106,8 +118,9 @@ La stessa versione si legge nella pagina di configurazione, in fondo:
 serve a capire se un aggiornamento è arrivato davvero.
 
 Per uscire dal kiosk senza tastiera: ingranaggio in alto a destra,
-sezione Uscita, pulsante "Esci al desktop" col mouse. Per rientrare,
-collegamento "Lario-Wall" sul desktop.
+sezione Uscita, pulsante "Esci al desktop" col mouse. L'uscita e'
+intenzionale: il supervisore non riapre la dashboard e resti sul
+desktop. Per rientrare, collegamento "Lario-Wall" sul desktop.
 
 
 6. CONFIGURAZIONE E MODULI
@@ -115,6 +128,14 @@ collegamento "Lario-Wall" sul desktop.
 Pulsante con l'ingranaggio in alto a destra sullo schermo (col mouse).
 Da lì, con salvataggio immediato sul Raspberry:
 
+- Avvio automatico on/off, acceso di default. Acceso: al login sul
+  desktop Lario-Wall si apre da sola a tutto schermo, anche dopo un
+  salto di corrente. Spento: al login resta il desktop, la apri dal
+  collegamento e gli aggiornamenti non riaccendono l'avvio automatico.
+  Cambiare interruttore non chiude la dashboard aperta in quel momento:
+  vale dal prossimo login o riavvio. Serve l'avvio automatico al
+  desktop di Raspberry Pi OS: se il Pi si ferma alla schermata di login,
+  nessun avvio automatico grafico puo' partire.
 - Moduli singoli on/off: Como ora, Aria/pollini/UV, Livello del lago,
   Fine settimana, Sole e festività, Cielo di stasera, Stelle sopra Como,
   Terremoti INGV, Raspberry, Consumi, LAN,
@@ -257,9 +278,20 @@ versione in fondo alla pagina di configurazione.
   bash o python3 in modo esplicito.
 
 Schermo nero o desktop invece della dashboard:
-  Controlla il servizio con: systemctl --user status lariowall
+  Se in Configurazione l'Avvio automatico e' spento, il desktop al
+  login e' il comportamento voluto: apri il collegamento "Lario-Wall".
+  Se e' acceso, controlla che Raspberry Pi OS arrivi da solo al desktop
+  senza chiedere login, poi il servizio con:
+    systemctl --user status lariowall
   Se è fermo: systemctl --user restart lariowall
-  Poi riapri il collegamento "Lario-Wall" sul desktop.
+  Il supervisore scrive un log breve in:
+    .local/state/lariowall-autostart.log
+  nella home. Poi riapri il collegamento "Lario-Wall" sul desktop.
+  Per disattivare l'avvio automatico a mano, senza aprire la dashboard,
+  cancella il file .config/autostart/lariowall.desktop nella home e
+  riavvia: resta il desktop e la dashboard si apre dal collegamento.
+  Al prossimo aggiornamento, pero', vale l'interruttore salvato in
+  Configurazione: se li' e' acceso, il file viene ricreato.
 
 Risoluzione sbagliata o immagine tagliata:
   Menu Raspberry, Preferenze, Screen Configuration: imposta la risoluzione
@@ -309,9 +341,13 @@ Chromium non trovato:
 -----------------------
 Fermare il servizio:        systemctl --user stop lariowall
 Disattivarlo all'avvio:     systemctl --user disable lariowall
-Rimuovere tutto: cancella la cartella Lario-Wall nella home e i due
-collegamenti sul desktop. config.json con eventuali chiavi sta dentro
-quella cartella: cancellandola spariscono anche i segreti locali.
+Avvio automatico grafico:   spegnilo in Configurazione, oppure cancella
+  .config/autostart/lariowall.desktop nella home (vedi sopra: conta
+  l'interruttore salvato al prossimo aggiornamento).
+Rimuovere tutto: cancella la cartella Lario-Wall nella home, i due
+collegamenti sul desktop e .config/autostart/lariowall.desktop.
+config.json con eventuali chiavi sta dentro quella cartella:
+cancellandola spariscono anche i segreti locali.
 
 
 I collegamenti sul desktop non fanno niente:

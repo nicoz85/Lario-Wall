@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lario-Wall</title><link rel="stylesheet" href="/style.css?v=20261231-consumi"></head>
+<title>Lario-Wall</title><link rel="stylesheet" href="/style.css?v=20261231-autostart"></head>
 <body>
 <div id="online" class="online checking" role="status" aria-label="Connessione internet: controllo in corso" title="Connessione internet: controllo in corso"></div>
 <main id="stage"></main>
@@ -16,6 +16,9 @@
   <label>Sfondo
     <select id="theme"><option value="automatico">Automatico</option><option value="eink">E-ink grigio</option><option value="nero">Nero</option></select>
   </label>
+  <h2>Avvio automatico</h2>
+  <div class="toggle"><span>Avvio automatico al login sul desktop</span><input type="checkbox" id="autostart"></div>
+  <p class="muted" id="autostart-state">Se acceso, dopo accensione o salto di corrente Lario-Wall si riapre da sola a tutto schermo. Se spento, al login resta il desktop e la apri dal collegamento. Cambiare interruttore non chiude la dashboard aperta ora.</p>
   <h2>Moduli in rotazione</h2><div id="module-toggles"></div>
   <h2>Webcam del lago (scatti)</h2>
   <p class="muted">Solo immagini aggiornate ogni pochi minuti, niente video: poca banda. Ogni webcam selezionata entra in rotazione con la sua vista.</p>
@@ -45,5 +48,5 @@
   <button id="exit-btn">Esci al desktop</button>
   <button id="config-close">Chiudi e torna alle viste</button>
 </section>
-<script src="/app.js?v=20261231-consumi"></script>
+<script src="/app.js?v=20261231-autostart"></script>
 </body></html>

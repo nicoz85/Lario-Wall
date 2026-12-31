@@ -236,6 +236,10 @@ function buildConfig(){
   $("webcam-toggles").innerHTML=Object.entries(s.webcam_labels||{}).map(([k,label])=>
     `<div class="toggle"><span>${esc(label)}</span><input type="checkbox" data-webcam="${k}" ${s.webcams&&s.webcams[k]?"checked":""}></div>`).join("");
   document.querySelectorAll("[data-webcam]").forEach(el=>el.onchange=()=>save({webcams:{[el.dataset.webcam]:el.checked}}));
+  $("autostart").checked=!!(s.startup&&s.startup.autostart);
+  $("autostart-state").textContent=s.startup&&s.startup.autostart
+    ?"Acceso: dopo accensione o salto di corrente, al login sul desktop Lario-Wall si riapre da sola a tutto schermo. Se esci tu al desktop, resta sul desktop."
+    :"Spento: al login resta il desktop e apri Lario-Wall dal collegamento. Gli aggiornamenti non lo riaccendono. La dashboard aperta ora non viene chiusa.";
   $("theme").value=s.display.theme;$("rotation").value=s.display.rotation_seconds;
   $("brightness").value=s.display.brightness_percent;
   $("brightness-value").textContent=s.display.brightness_percent+"%";
@@ -275,6 +279,14 @@ $("exit-btn").onclick=async()=>{
   try{await fetch("/api/exit",{method:"POST"});}catch(e){}};
 $("config-btn").onclick=()=>{buildConfig();$("config").hidden=false;clearTimeout(timer);};
 $("config-close").onclick=()=>{$("config").hidden=true;show();schedule();};
+$("autostart").onchange=async e=>{
+  const enabled=e.target.checked;e.target.disabled=true;
+  try{const r=await(await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({startup:{autostart:enabled}})})).json();
+    await load();buildConfig();
+    if(r.message)$("autostart-state").textContent=r.message;}
+  catch(err){$("autostart-state").textContent="Non sono riuscito a salvare l'avvio automatico: riprova.";}
+  e.target.disabled=false;};
 $("theme").onchange=e=>save({display:{theme:e.target.value}});
 $("rotation").onchange=e=>save({display:{rotation_seconds:Number(e.target.value)}});
 $("brightness").oninput=e=>{$("brightness-value").textContent=e.target.value+"%";
