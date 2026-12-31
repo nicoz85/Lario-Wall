@@ -69,6 +69,14 @@ Attivi di default:
   locali del Raspberry; si attiva e disattiva dalla configurazione come
   gli altri moduli e sta in rotazione al posto della vecchia pagina
   Casa e rete (chi l'aveva spenta ritrova spenta anche questa).
+- **Consumi** — energia stimata dall'ultimo avvio: tempo di accensione
+  del Raspberry, potenza stimata del Raspberry (default 3,5 W) e del
+  monitor (default 37 W per l'Acer X193W), entrambe modificabili in
+  Configurazione e chiamate allo stesso modo, totale 40,5 W, kWh di
+  sessione separati per Raspberry, monitor e totale (ore × W ÷ 1000,
+  monitor calcolato per le stesse ore del Raspberry) e proiezioni a
+  1, 30 e 365 giorni. Solo kWh, niente prezzo dell'energia: è una
+  stima, non una misura, e dopo un riavvio riparte dall'ultimo avvio.
 - **LAN** — dispositivi attivi sulla rete di casa (scansione del Raspberry).
 
 Spenti di default, fuori dalla rotazione finché non li attivi tu:
@@ -86,7 +94,7 @@ latenza. Latenza, jitter, pacchetti persi e DNS danno già il quadro della linea
 
 Dalla pagina ⚙: moduli singoli on/off, sfondo (Automatico / E-ink grigio /
 Nero, mai bianco luminoso), secondi per vista, luminosità, attenuazione serale,
-standby notturno con risveglio a mouse o tasto, magnitudo minima terremoti e
+standby notturno con risveglio a mouse o tasto, potenze stimate di Raspberry e monitor per la pagina Consumi, magnitudo minima terremoti e
 versione installata. Le modifiche si salvano subito in `config.json` sul
 Raspberry, con una lista chiusa di impostazioni consentite: chiavi e password
 non passano mai dalla pagina e non vengono mai mostrate.

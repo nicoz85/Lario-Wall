@@ -1,4 +1,4 @@
-import copy, json, os
+import copy, json, math, os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_PATH=os.path.join(ROOT,"config.json")
 MODULES={
@@ -11,6 +11,7 @@ MODULES={
  "stelle":{"label":"Stelle sopra Como (mappa)","default":True},
  "terremoti":{"label":"Terremoti INGV sopra soglia","default":True},
  "raspberry":{"label":"Raspberry (come sta il Pi sempre acceso)","default":True},
+ "consumi":{"label":"Consumi stimati (Raspberry e monitor)","default":True},
  "lan":{"label":"Dispositivi sulla rete di casa (LAN)","default":True},
  "pihole":{"label":"Pi-hole (spento per ora)","default":False},
  "traffico":{"label":"Traffico TomTom (spento per ora)","default":False},
@@ -32,6 +33,7 @@ DEFAULTS={
  "display":{"theme":"automatico","rotation_seconds":25,"night_dim_start":"22:30","night_dim_end":"07:00","standby_start":"23:30","standby_end":"07:00","brightness_percent":100},
  "places":{"como":{"name":"Como","lat":45.8081,"lon":9.0852},"valtellina":{"name":"Sondrio (Valtellina)","lat":46.1709,"lon":9.8695}},
  "earthquakes":{"min_magnitude":2.5,"radius_km":300},
+ "power":{"raspberry_watts":3.5,"monitor_watts":37},
  "network":{"internet_host":"1.1.1.1"},
  # Local-only secrets: never returned by the API, never in GitHub.
  "pihole":{"host":"","app_password":""},
@@ -63,7 +65,7 @@ def save_config(cfg,path=CONFIG_PATH):
     except OSError: pass
 def public_config(cfg):
     return {"modules":dict(cfg["modules"]),"display":dict(cfg["display"]),
-            "earthquakes":dict(cfg["earthquakes"]),
+            "earthquakes":dict(cfg["earthquakes"]),"power":dict(cfg["power"]),
             "module_labels":{k:v["label"] for k,v in MODULES.items()},
             "webcams":dict(cfg.get("webcams",{})),
             "webcam_labels":{k:v["label"] for k,v in WEBCAMS.items()},
@@ -95,5 +97,11 @@ def apply_settings(cfg,payload):
     eq=payload.get("earthquakes")
     if isinstance(eq,dict):
         v=eq.get("min_magnitude")
-        if isinstance(v,(int,float)) and 0<=v<=7: cfg["earthquakes"]["min_magnitude"]=float(v); applied.append("earthquakes.min_magnitude")
+        if isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) and 0<=v<=7: cfg["earthquakes"]["min_magnitude"]=float(v); applied.append("earthquakes.min_magnitude")
+    power=payload.get("power")
+    if isinstance(power,dict):
+        for key,hi in (("raspberry_watts",30),("monitor_watts",200)):
+            v=power.get(key)
+            if isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v) and 0<=v<=hi:
+                cfg["power"][key]=float(v); applied.append("power."+key)
     return applied

@@ -2,7 +2,7 @@ import json,os,subprocess,urllib.error
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from zoneinfo import ZoneInfo
-from . import astro,network,raspberry,sky,sources
+from . import astro,consumi,network,raspberry,sky,sources
 from .connectivity import ConnectivityService
 from .stars import StarsService
 from .config import ROOT,WEBCAMS,apply_settings,load_config,public_config,save_config
@@ -14,7 +14,7 @@ SOURCES={"meteo":"Open-Meteo (modelli meteo europei)","aria":"Open-Meteo / CAMS 
 "lago":"ARPA Lombardia, open data Regione Lombardia","fine_settimana":"Open-Meteo",
 "sole_luna":"Calcolo locale · UV massimo Open-Meteo","cielo":"Calcoli locali · dati orbitali CelesTrak",
 "stelle":"Calcolo locale per Como · stelle brillanti, selezione manuale","terremoti":"INGV, servizio ufficiale FDSN",
-"raspberry":"Misure locali del Raspberry","pihole":"Pi-hole locale","traffico":"TomTom Traffic",
+"raspberry":"Misure locali del Raspberry","consumi":"Stima locale da potenze impostate in Configurazione","pihole":"Pi-hole locale","traffico":"TomTom Traffic",
 "webcam":"Valtline Webcam (scatti)","lan":"Scansione attiva del Raspberry sulla rete di casa"}
 def _git(*args,timeout=15):
     return subprocess.run(["git","-C",ROOT,*args],capture_output=True,text=True,timeout=timeout)
@@ -85,6 +85,11 @@ def check_source(name,cfg):
             msg="Raspberry: %s, alimentazione %s (%s), rete %s, router %s."%(
                 temp,d["power"]["label"],d["power"]["note"],conn,router)
             return d["power"]["status"] in ("ok","sconosciuta") and d["router_ms"] is not None,msg
+        if name=="consumi":
+            d=consumi.estimate(cfg)
+            total=str(d["total"]["watts"]).replace(".",",")
+            session=("%.2f kWh dall'ultimo avvio"%d["total"]["session_kwh"]).replace(".",",") if d["total"]["session_kwh"] is not None else "tempo di accensione non rilevato"
+            return True,"Consumi stimati: potenza stimata totale %s W, %s. Stima, non misura."%(total,session)
         if name=="lan":
             d=network.scan_lan()
             return True,"LAN funziona: %d dispositivi attivi su %s."%(len(d["devices"]),d["subnet"])
@@ -159,6 +164,9 @@ def module_state(cfg):
     add("stelle",300,STARS.stars)
     add("terremoti",900,lambda:sources.earthquakes(cfg))
     add("raspberry",60,raspberry.measure)
+    if mods.get("consumi"):
+        out["consumi"]={"data":consumi.estimate(cfg),"updated_at":now.isoformat(),
+                        "stale":False,"error":None,"source":SOURCES["consumi"]}
     add("lan",600,network.scan_lan)
     add("pihole",300,lambda:sources.pihole(cfg))
     add("traffico",600,lambda:sources.traffic(cfg))

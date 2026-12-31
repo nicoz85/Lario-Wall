@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lario-Wall</title><link rel="stylesheet" href="/style.css?v=20261229-sole"></head>
+<title>Lario-Wall</title><link rel="stylesheet" href="/style.css?v=20261231-consumi"></head>
 <body>
 <div id="online" class="online checking" role="status" aria-label="Connessione internet: controllo in corso" title="Connessione internet: controllo in corso"></div>
 <main id="stage"></main>
@@ -25,6 +25,10 @@
   <label>Attenuazione serale dalle <input id="dim-start" type="time"></label>
   <label>Standby notturno dalle <input id="standby-start" type="time"></label>
   <label>Riaccensione alle <input id="standby-end" type="time"></label>
+  <h2>Consumi</h2>
+  <p class="muted">Potenze stimate per la pagina Consumi. Il monitor viene calcolato per le stesse ore di accensione del Raspberry. Sono stime, non misure.</p>
+  <label>Potenza stimata Raspberry (W) <input id="power-raspberry" type="number" min="0" max="30" step="0.1"></label>
+  <label>Potenza stimata monitor (W) <input id="power-monitor" type="number" min="0" max="200" step="0.1"></label>
   <h2>Terremoti</h2>
   <label>Magnitudo minima <input id="quake-mag" type="number" min="0" max="7" step="0.5"></label>
   <p id="secret-state" class="muted"></p>
@@ -41,5 +45,5 @@
   <button id="exit-btn">Esci al desktop</button>
   <button id="config-close">Chiudi e torna alle viste</button>
 </section>
-<script src="/app.js?v=20261229-sole"></script>
+<script src="/app.js?v=20261231-consumi"></script>
 </body></html>

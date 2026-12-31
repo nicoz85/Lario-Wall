@@ -1,10 +1,11 @@
 {
   "modules": {"meteo": true, "aria": true, "lago": true, "fine_settimana": true,
               "sole_luna": true, "cielo": true, "stelle": true,
-              "terremoti": true, "raspberry": true, "lan": true,
+              "terremoti": true, "raspberry": true, "consumi": true, "lan": true,
               "pihole": false, "traffico": false, "webcam": true},
   "display": {"theme": "automatico", "rotation_seconds": 25, "brightness_percent": 100,
               "night_dim_start": "22:30", "night_dim_end": "07:00",
               "standby_start": "23:30", "standby_end": "07:00"},
-  "earthquakes": {"min_magnitude": 2.5, "radius_km": 300}
+  "earthquakes": {"min_magnitude": 2.5, "radius_km": 300},
+  "power": {"raspberry_watts": 3.5, "monitor_watts": 37}
 }

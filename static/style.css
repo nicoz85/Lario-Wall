@@ -181,3 +181,55 @@ body[data-view="sole_luna"] .card.sole-main .value{font-size:clamp(48px,9.5vmin,
   body[data-view="sole_luna"] .card .value{font-size:clamp(20px,4.4vmin,40px)}
   body[data-view="sole_luna"] .card .note{font-size:clamp(13px,2.4vmin,21px)}
 }
+
+/* Consumi: potenze stimate in evidenza, sessione e proiezioni in kWh. */
+body[data-view="consumi"] #stage{justify-content:flex-start;padding-top:2.6vh}
+body[data-view="consumi"] .kicker{font-size:clamp(15px,2.5vmin,24px)}
+body[data-view="consumi"] h1.consumi-title{font-size:clamp(36px,6.6vmin,62px);margin:.02em 0 .9vh}
+.consumi-uptime{display:flex;align-items:center;justify-content:space-between;gap:3vw;
+ border:2px solid currentColor;border-radius:18px;padding:1.1vh 1.7vw;margin-bottom:1.2vh}
+.consumi-uptime .label,.consumi-power .label{font-size:clamp(13px,2.2vmin,21px);
+ letter-spacing:.11em;text-transform:uppercase;opacity:.72}
+.consumi-uptime-value{font-size:clamp(24px,4.2vmin,40px);font-weight:750;line-height:1.08;
+ font-variant-numeric:tabular-nums}
+.consumi-uptime .note{font-size:clamp(16px,2.7vmin,25px);opacity:.86;white-space:nowrap}
+.consumi-powers{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:1.4vmin;margin-bottom:1.2vh}
+.consumi-power{border:2px solid currentColor;border-radius:18px;padding:1vh 1.7vw .8vh;min-width:0}
+.consumi-power.consumi-total,.consumi-session.consumi-total{border-color:#57c96b}
+body.eink .consumi-power.consumi-total,body.eink .consumi-session.consumi-total{border-color:#1e6b2e}
+.consumi-device{font-size:clamp(16px,2.6vmin,24px);font-weight:700;margin-top:.1vh;white-space:nowrap}
+.consumi-watts{font-size:clamp(28px,4.6vmin,43px);line-height:1.05;font-weight:800;
+ font-variant-numeric:tabular-nums}
+.consumi-watts span{font-size:.62em}
+.consumi-power .note{font-size:clamp(13px,2.1vmin,19px);opacity:.84}
+body[data-view="consumi"] .grid.consumi-grid{grid-template-columns:1fr 1.25fr 1.25fr;
+ gap:1.4vmin;margin-top:0}
+body[data-view="consumi"] .consumi-session{padding:1vh 1.7vw 1.1vh}
+.consumi-name{font-size:clamp(16px,2.7vmin,25px);font-weight:700;margin:.3vh 0 .7vh}
+.consumi-kwh{font-size:clamp(30px,5.1vmin,48px);line-height:1;font-weight:780;
+ font-variant-numeric:tabular-nums}
+.consumi-kwh span{font-size:.54em;font-weight:650}
+body[data-view="consumi"] .consumi-session .note{font-size:clamp(14px,2.3vmin,21px);margin-top:.6vh}
+.consumi-projections{margin-top:1.2vh;border:2px solid currentColor;border-radius:18px;
+ padding:1vh 1.7vw .7vh}
+.consumi-projections h2{font-size:clamp(17px,2.7vmin,25px);margin:0 0 .4vh}
+.consumi-projections h2 span{font-weight:400;opacity:.72}
+.consumi-projections table{font-size:clamp(16px,2.7vmin,25px)}
+.consumi-projections th,.consumi-projections td{text-align:right;padding:.32vh 0 .32vh 2vw}
+.consumi-projections th:first-child,.consumi-projections td:first-child{text-align:left;padding-left:0}
+.consumi-projections th{font-size:clamp(13px,2.2vmin,21px);letter-spacing:.08em;
+ text-transform:uppercase;opacity:.72}
+.consumi-projections tr+tr td{border-top:1px solid currentColor}
+.consumi-note{font-size:clamp(13px,2.1vmin,20px);opacity:.74;margin:.8vh 0 0}
+@media (max-aspect-ratio:3/2){
+  .consumi-powers,body[data-view="consumi"] .grid.consumi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .consumi-device{white-space:normal}
+}
+@media (max-height:650px){
+  body[data-view="consumi"] h1.consumi-title{font-size:clamp(30px,6.4vmin,46px)}
+  .consumi-uptime-value{font-size:clamp(20px,4vmin,30px)}
+  .consumi-watts{font-size:clamp(24px,4.4vmin,34px)}
+  body[data-view="consumi"] .consumi-session{min-height:0}
+  .consumi-kwh{font-size:clamp(26px,5vmin,38px)}
+  .consumi-projections table{font-size:clamp(14px,2.5vmin,20px)}
+}

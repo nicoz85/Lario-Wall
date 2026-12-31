@@ -117,7 +117,7 @@ Da lì, con salvataggio immediato sul Raspberry:
 
 - Moduli singoli on/off: Como ora, Aria/pollini/UV, Livello del lago,
   Fine settimana, Sole e festività, Cielo di stasera, Stelle sopra Como,
-  Terremoti INGV, Raspberry, LAN,
+  Terremoti INGV, Raspberry, Consumi, LAN,
   Pi-hole, Traffico TomTom. Un modulo spento non viene proprio
   interrogato e non entra in rotazione.
 - Aspetto, in cima alla configurazione: modalita' scura con sfondo
@@ -128,6 +128,12 @@ Da lì, con salvataggio immediato sul Raspberry:
   e ora di riaccensione. In standby lo schermo è nero con l'orologio
   tenue; mouse o un tasto lo risvegliano per 5 minuti.
 - Magnitudo minima dei terremoti mostrati.
+- Consumi: potenza stimata Raspberry (default 3,5 W) e potenza
+  stimata monitor (default 37 W per l'Acer X193W), modificabili.
+  La pagina Consumi mostra da quanto e' acceso il Raspberry e
+  calcola i kWh dall'ultimo avvio separatamente per Raspberry,
+  monitor (stesse ore del Raspberry) e totale, con proiezioni a
+  1, 30 e 365 giorni. Solo kWh, niente prezzo: stima, non misura.
 - Pagina LAN: scansione attiva della rete di casa dal Raspberry
   (ping parallelo sulla sottorete piu' tabella ARP, nessun pacchetto
   aggiuntivo): elenco dispositivi attivi con indirizzo IP, nome se il
@@ -184,7 +190,7 @@ Da lì, con salvataggio immediato sul Raspberry:
 VERIFICHE DELLE FONTI: nella configurazione, sezione apposita, ogni
 fonte ha un pulsante "Verifica" che fa una richiesta fresca (meteo,
 aria e pollini, livello del lago, fine settimana, terremoti INGV,
-Raspberry, LAN, Pi-hole e TomTom se configurati) e risponde in parole
+Raspberry, Consumi, LAN, Pi-hole e TomTom se configurati) e risponde in parole
 semplici. Pi-hole e TomTom non configurati rispondono "non
 configurato" senza fare richieste e senza mostrare chiavi.
 

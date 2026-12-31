@@ -306,3 +306,61 @@ class RaspberryTests(unittest.TestCase):
         self.assertNotIn("Casa e rete",js)
         self.assertIn('body[data-view="raspberry"] .grid.raspberry-grid',css)
         self.assertIn("repeat(3,minmax(0,1fr))",css)
+
+class ConsumiTests(unittest.TestCase):
+    def test_default_on_and_power_defaults(self):
+        self.assertTrue(DEFAULTS["modules"]["consumi"])
+        self.assertEqual(DEFAULTS["power"],{"raspberry_watts":3.5,"monitor_watts":37})
+        pub=public_config(copy.deepcopy(DEFAULTS))
+        self.assertEqual(pub["power"],{"raspberry_watts":3.5,"monitor_watts":37})
+    def test_power_whitelist_validation(self):
+        cfg=copy.deepcopy(DEFAULTS)
+        applied=apply_settings(cfg,{"power":{"raspberry_watts":4.2,"monitor_watts":30,
+                                              "sconosciuto":1}})
+        self.assertEqual(applied,["power.raspberry_watts","power.monitor_watts"])
+        self.assertEqual(cfg["power"],{"raspberry_watts":4.2,"monitor_watts":30.0})
+        applied=apply_settings(cfg,{"power":{"raspberry_watts":-1,"monitor_watts":201}})
+        self.assertEqual(applied,[])
+        applied=apply_settings(cfg,{"power":{"raspberry_watts":True,"monitor_watts":"37"}})
+        self.assertEqual(applied,[])
+    def test_estimate_session_and_projections(self):
+        from app import consumi
+        d=consumi.estimate(copy.deepcopy(DEFAULTS),uptime=int(295.4*3600))
+        self.assertEqual(d["uptime_hours"],295.4)
+        self.assertEqual(d["raspberry"]["watts"],3.5)
+        self.assertEqual(d["monitor"]["watts"],37)
+        self.assertEqual(d["total"]["watts"],40.5)
+        self.assertEqual(d["raspberry"]["session_kwh"],1.034)
+        self.assertEqual(d["monitor"]["session_kwh"],10.93)
+        self.assertEqual(d["total"]["session_kwh"],11.964)
+        self.assertEqual(d["total"]["projections_kwh"],
+                         {"day":0.972,"days_30":29.16,"days_365":354.78})
+    def test_consumi_in_state_and_check(self):
+        from app import server
+        cfg=copy.deepcopy(DEFAULTS)
+        for k in cfg["modules"]:
+            if k!="consumi": cfg["modules"][k]=False
+        out=server.module_state(cfg)
+        self.assertEqual(list(out),["consumi"])
+        self.assertIn("total",out["consumi"]["data"])
+        ok,msg=server.check_source("consumi",cfg)
+        self.assertTrue(ok);self.assertIn("potenza stimata totale 40,5 W",msg)
+        self.assertIn("Stima, non misura",msg)
+    def test_frontend_consumi_labels_and_config(self):
+        root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        js=open(os.path.join(root,"static/app.js"),encoding="utf-8").read()
+        html=open(os.path.join(root,"static/index.html"),encoding="utf-8").read()
+        css=open(os.path.join(root,"static/style.css"),encoding="utf-8").read()
+        block=js[js.index(" consumi(m){"):js.index(" lan(m){")]
+        for marker in ("Energia stimata","Consumi","Raspberry acceso da",
+                       "Potenza stimata","Consumo sessione","Se resta sempre acceso",
+                       "1 giorno","30 giorni","365 giorni",
+                       "stima, non misura",'footer("consumi",m)'):
+            self.assertIn(marker,block)
+        self.assertNotIn("Potenza impostata",block)
+        self.assertNotIn("Potenza di targa",block)
+        self.assertNotIn("€",block)
+        for marker in ("Potenza stimata Raspberry (W)","Potenza stimata monitor (W)",
+                       'id="power-raspberry"','id="power-monitor"'):
+            self.assertIn(marker,html)
+        self.assertIn('body[data-view="consumi"]',css)

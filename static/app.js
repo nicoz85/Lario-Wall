@@ -122,6 +122,42 @@ const renderers={
      d.router_ms!==null&&d.router_ms!==undefined?"latenza locale":"router non raggiungibile")}
   </div>
   ${footer("raspberry",m)}`;},
+ consumi(m){const d=m.data,up=d.uptime_seconds,hours=d.uptime_hours;
+  const watts=v=>itNum(v,Number.isInteger(Number(v))?0:1);
+  const kwh=v=>v===null||v===undefined?"—":itNum(v,Math.abs(v)<0.1?3:2);
+  const proj=v=>itNum(v,3);
+  const fmtHours=v=>v===null||v===undefined?"—":itNum(v,v<10?2:1);
+  const plural=(n,one,many)=>`${n} ${n===1?one:many}`;
+  const upText=up===null||up===undefined?"non rilevato":
+    [Math.floor(up/86400)?plural(Math.floor(up/86400),"giorno","giorni"):"",
+     Math.floor(up%86400/3600)?plural(Math.floor(up%86400/3600),"ora","ore"):"",
+     plural(Math.floor(up%3600/60),"minuto","minuti")].filter(Boolean).join(" · ");
+  const powerCard=(x,note,cls="")=>`<div class="consumi-power ${cls}"><div class="label">Potenza stimata</div>
+    <div class="consumi-device">${esc(x.name)}</div><div class="consumi-watts">${watts(x.watts)} <span>W</span></div>
+    <div class="note">${note}</div></div>`;
+  const sessionCard=(x,cls="")=>`<div class="card consumi-session ${cls}"><div class="label">${esc(x.name)}</div>
+    <div class="consumi-name">Consumo sessione</div><div class="consumi-kwh">${kwh(x.session_kwh)} <span>kWh</span></div>
+    <div class="note">${watts(x.watts)} W × ${fmtHours(hours)} h ÷ 1000</div></div>`;
+  const row=(x,strong=false)=>`<tr><td>${strong?"<strong>":""}${esc(x.name==="Lario-Wall completa"?"Totale":x.name.split(" ")[0])} · ${watts(x.watts)} W${strong?"</strong>":""}</td>
+    <td>${strong?"<strong>":""}${proj(x.projections_kwh.day)}${strong?"</strong>":""}</td>
+    <td>${strong?"<strong>":""}${proj(x.projections_kwh.days_30)}${strong?"</strong>":""}</td>
+    <td>${strong?"<strong>":""}${proj(x.projections_kwh.days_365)}${strong?"</strong>":""}</td></tr>`;
+  return `<div class="kicker">Energia stimata · dall'ultimo avvio</div><h1 class="view consumi-title">Consumi</h1>
+  <div class="consumi-uptime"><div><div class="label">Raspberry acceso da</div><div class="consumi-uptime-value">${upText}</div></div>
+    <div class="note">${hours===null||hours===undefined?"ore non rilevate":fmtHours(hours)+" ore di accensione"}</div></div>
+  <div class="consumi-powers">
+    ${powerCard(d.raspberry,"modificabile in Configurazione")}
+    ${powerCard(d.monitor,"modificabile in Configurazione")}
+    ${powerCard(d.total,`${watts(d.raspberry.watts)} W + ${watts(d.monitor.watts)} W`,"consumi-total")}
+  </div>
+  <div class="grid consumi-grid">
+    ${sessionCard(d.raspberry)}${sessionCard(d.monitor)}${sessionCard(d.total,"consumi-total")}
+  </div>
+  <div class="consumi-projections"><h2>Se resta sempre acceso <span>· proiezioni in kWh</span></h2>
+    <table><tr><th></th><th>1 giorno</th><th>30 giorni</th><th>365 giorni</th></tr>
+    ${row(d.raspberry)}${row(d.monitor)}${row(d.total,true)}</table></div>
+  <p class="consumi-note">Potenze stimate modificabili in Configurazione · stima, non misura</p>
+  ${footer("consumi",m)}`;},
  lan(m){const d=m.data,devs=d.devices;
   const chips=devs.map(x=>{
     const last=x.ip.split(".").pop();
@@ -157,7 +193,7 @@ const renderers={
   if(!d.configured)return `<div class="kicker">Traffico TomTom</div><h1 class="view">Non configurato</h1><p class="sub">Modulo attivo ma senza chiave sul Raspberry: nessuna richiesta viene fatta. Vedi INSTALLAZIONE.txt.</p>${footer("traffico",m)}`;
   return `<div class="kicker">Traffico TomTom · Cerro Maggiore → Como</div><div class="big">${d.minutes} min</div><p class="sub">${d.km} km · ritardo traffico ${d.delay_minutes} min</p>${footer("traffico",m)}`;}
 };
-const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e festività",cielo:"Cielo di stasera",stelle:"Stelle sopra Como",terremoti:"Terremoti",raspberry:"Raspberry",lan:"LAN",pihole:"Pi-hole",traffico:"Traffico"};
+const titles={meteo:"Como ora",aria:"Aria",lago:"Lago",fine_settimana:"Fine settimana",sole_luna:"Sole e festività",cielo:"Cielo di stasera",stelle:"Stelle sopra Como",terremoti:"Terremoti",raspberry:"Raspberry",consumi:"Consumi",lan:"LAN",pihole:"Pi-hole",traffico:"Traffico"};
 function webcamView(m){
   const bust=Math.floor(Date.now()/120000);
   return `<div class="kicker">Webcam del lago · scatto aggiornato ogni pochi minuti</div>
@@ -205,7 +241,7 @@ function buildConfig(){
   $("brightness-value").textContent=s.display.brightness_percent+"%";
   $("dark-mode").checked=s.display.theme==="nero";$("dim-start").value=s.display.night_dim_start;
   $("standby-start").value=s.display.standby_start;$("standby-end").value=s.display.standby_end;
-  $("quake-mag").value=s.earthquakes.min_magnitude;$("version").textContent=state.version;
+  $("quake-mag").value=s.earthquakes.min_magnitude;$("power-raspberry").value=s.power.raspberry_watts;$("power-monitor").value=s.power.monitor_watts;$("version").textContent=state.version;
   $("secret-state").textContent=`Pi-hole: ${s.pihole_configured?"configurato sul Raspberry":"non configurato"} · TomTom: ${s.tomtom_configured?"configurato sul Raspberry":"non configurato"} (valori mai mostrati)`;
   $("checks").innerHTML=Object.entries(s.module_labels).map(([k,label])=>
     `<div class="check"><span>${esc(label)}</span><span class="check-result muted" id="check-${k}"></span><button data-check="${k}">Verifica</button></div>`).join("");
@@ -249,6 +285,8 @@ $("dim-start").onchange=e=>save({display:{night_dim_start:e.target.value}});
 $("standby-start").onchange=e=>save({display:{standby_start:e.target.value}});
 $("standby-end").onchange=e=>save({display:{standby_end:e.target.value}});
 $("quake-mag").onchange=e=>save({earthquakes:{min_magnitude:Number(e.target.value)}});
+$("power-raspberry").onchange=e=>save({power:{raspberry_watts:Number(e.target.value)}});
+$("power-monitor").onchange=e=>save({power:{monitor_watts:Number(e.target.value)}});
 document.addEventListener("keydown",e=>{standbyUntil=Date.now()+5*60000;if(e.key==="ArrowRight")rotate();if(e.key==="ArrowLeft"){index=(index-1+views.length)%views.length;show();schedule();}});
 document.addEventListener("mousemove",()=>{standbyUntil=Date.now()+5*60000;applyTheme();});
 if(location.pathname==="/config")setTimeout(()=>$("config-btn").click(),800);
