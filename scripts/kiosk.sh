@@ -13,11 +13,16 @@ if [ -z "$CHROME" ]; then echo "Chromium non trovato: vedi INSTALLAZIONE.txt"; e
 if ! pgrep -f "lariowall-chromium" >/dev/null 2>&1; then
   rm -f "$PROFILE/SingletonLock" "$PROFILE/SingletonCookie" "$PROFILE/SingletonSocket"
 fi
-# Wait briefly for the local service so we never open on an error page.
-for i in 1 2 3 4 5 6 7 8 9 10; do
-  if curl -s --max-time 2 http://127.0.0.1:8766/api/health >/dev/null 2>&1; then break; fi
-  systemctl --user restart lariowall.service 2>/dev/null || true
+# Never open Chromium before the local backend answers: opening on a
+# dead backend can leave a permanent white page. Restart the service
+# periodically and keep waiting on the desktop instead.
+waited=0
+while ! curl -fsS --max-time 2 http://127.0.0.1:8766/api/health >/dev/null 2>&1; do
+  if [ "$waited" -eq 10 ] || { [ "$waited" -gt 10 ] && [ $((waited % 30)) -eq 0 ]; }; then
+    systemctl --user restart lariowall.service 2>/dev/null || true
+  fi
   sleep 1
+  waited=$((waited + 1))
 done
 exec "$CHROME" --kiosk --noerrdialogs --disable-infobars --no-first-run \
   --password-store=basic \

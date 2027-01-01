@@ -95,7 +95,7 @@ latenza. Latenza, jitter, pacchetti persi e DNS danno già il quadro della linea
 Dalla pagina ⚙: avvio automatico on/off (acceso di default: al login
 sul desktop, anche dopo un salto di corrente, Chromium kiosk si riapre
 da solo tramite un supervisore leggero che aspetta il backend locale,
-rilancia Chromium se cade con un tetto anti-loop e resta sul desktop
+rilancia Chromium se cade con un tetto anti-loop, non lo apre mai prima che il backend locale risponda e lo rilancia anche se il backend cade lasciando una pagina bianca; resta sul desktop
 se l'uscita è intenzionale; spento, al login resta il desktop e
 installazione/aggiornamenti non lo riaccendono), moduli singoli on/off,
 sfondo (Automatico / E-ink grigio / Nero, mai bianco luminoso), secondi

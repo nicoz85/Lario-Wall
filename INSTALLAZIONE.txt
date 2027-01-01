@@ -101,9 +101,13 @@ Display, Screen Blanking: Disabilita. Poi riavvia.
 Con l'avvio automatico acceso (default), al login sul desktop Chromium
 parte da solo a tutto schermo: anche dopo un salto di corrente, appena
 il Raspberry torna al desktop, Lario-Wall si riapre senza toccare nulla.
-Il supervisore aspetta che il servizio locale risponda, rilancia
-Chromium se cade (massimo 5 volte in 10 minuti, poi lascia il desktop)
-e non rilancia se sei uscito tu con "Esci al desktop".
+Il supervisore aspetta che il servizio locale risponda prima di aprire
+Chromium: non lo apre mai su un backend muto, per evitare la schermata
+bianca all'accensione. Se il backend cade mentre Chromium e' aperto,
+prova a riavviare il servizio e, se non torna, chiude e rilancia
+Chromium da solo. Rilancia anche Chromium se cade (massimo 5 volte in
+10 minuti, poi lascia il desktop) e non rilancia se sei uscito tu con
+"Esci al desktop".
 Con l'avvio automatico spento in Configurazione, al login resta il
 desktop: apri il collegamento "Lario-Wall" quando vuoi tu. In entrambi
 i casi Chromium usa un profilo dedicato, anche se e' gia' aperto in

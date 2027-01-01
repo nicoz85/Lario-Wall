@@ -57,23 +57,79 @@ if command -v xset >/dev/null 2>&1; then
 fi
 
 # Aspetta il backend locale: dopo un salto di corrente rete e servizio
-# possono essere lenti. La pagina e' locale, quindi non serve internet.
+# possono essere lenti. Chromium non viene mai aperto prima che la
+# salute locale risponda, altrimenti puo' restare su una pagina bianca
+# anche quando il backend torna disponibile.
+health_ok() {
+  curl -fsS --max-time 2 http://127.0.0.1:8766/api/health >/dev/null 2>&1
+}
+
 wait_health() {
-  i=0
-  restarted=0
-  while [ "$i" -lt 60 ]; do
-    if curl -s --max-time 2 http://127.0.0.1:8766/api/health >/dev/null 2>&1; then
-      return 0
+  waited=0
+  while ! health_ok; do
+    if [ "$MANUAL" -eq 0 ] && ! autostart_enabled; then
+      log "Avvio automatico spento in Configurazione: smetto di aspettare il backend."
+      return 1
     fi
-    if [ "$i" -eq 15 ] && [ "$restarted" -eq 0 ]; then
+    if [ "$waited" -eq 15 ] || { [ "$waited" -gt 15 ] && [ $((waited % 30)) -eq 0 ]; }; then
+      log "Backend locale non risponde dopo ${waited} secondi: riavvio lariowall.service e continuo ad aspettare."
       systemctl --user restart lariowall.service 2>/dev/null || true
-      restarted=1
     fi
-    i=$((i + 1))
     sleep 1
+    waited=$((waited + 1))
   done
-  log "Backend locale non risponde dopo 60 secondi: provo comunque ad aprire Chromium."
-  return 1
+  if [ "$waited" -gt 0 ]; then
+    log "Backend locale pronto dopo ${waited} secondi."
+  fi
+  return 0
+}
+
+# Mentre Chromium e' aperto, un backend che cade puo' lasciare una
+# pagina bianca senza far uscire Chromium. Dopo tre controlli falliti
+# riavviamo il servizio; se non torna entro un minuto chiudiamo e
+# rilanciamo Chromium, come farebbe Alt+F4 a mano.
+run_kiosk_with_watchdog() {
+  bash scripts/kiosk.sh &
+  kiosk_pid=$!
+  failures=0
+  while kill -0 "$kiosk_pid" 2>/dev/null; do
+    sleep 10
+    if [ -f "$FLAG" ]; then
+      break
+    fi
+    if health_ok; then
+      failures=0
+      continue
+    fi
+    failures=$((failures + 1))
+    log "Controllo salute backend fallito (${failures}/3) con Chromium aperto."
+    if [ "$failures" -ge 3 ]; then
+      log "Backend non risponde con Chromium aperto: riavvio lariowall.service."
+      systemctl --user restart lariowall.service 2>/dev/null || true
+      recovered=0
+      waited=0
+      while [ "$waited" -lt 60 ]; do
+        if health_ok; then
+          recovered=1
+          break
+        fi
+        sleep 2
+        waited=$((waited + 2))
+      done
+      if [ "$recovered" -eq 1 ]; then
+        log "Backend recuperato senza chiudere Chromium."
+        failures=0
+        continue
+      fi
+      log "Backend ancora muto: chiudo Chromium per rilanciarlo pulito."
+      kill "$kiosk_pid" 2>/dev/null || true
+      sleep 2
+      kill -9 "$kiosk_pid" 2>/dev/null || true
+      break
+    fi
+  done
+  wait "$kiosk_pid" 2>/dev/null
+  return $?
 }
 
 attempts=""
@@ -99,9 +155,11 @@ while :; do
   fi
   attempts="$attempts $now"
 
-  wait_health || true
+  if ! wait_health; then
+    exit 0
+  fi
   log "Avvio Chromium kiosk."
-  bash scripts/kiosk.sh
+  run_kiosk_with_watchdog
   status=$?
   log "Chromium uscito con codice $status."
 

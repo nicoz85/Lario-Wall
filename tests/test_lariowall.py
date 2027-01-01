@@ -419,6 +419,15 @@ class AutostartTests(unittest.TestCase):
                        "5 volte in 10 minuti","autostart_enabled",
                        "scripts/kiosk.sh","lariowall-autostart.log"):
             self.assertIn(marker,supervisor)
+        # Regressione schermata bianca: Chromium non deve aprirsi su un
+        # backend muto e il supervisore deve accorgersi se cade dopo.
+        kiosk=open(os.path.join(root,"scripts","kiosk.sh"),encoding="utf-8").read()
+        for marker in ("health_ok","run_kiosk_with_watchdog",
+                       "Controllo salute backend fallito",
+                       "chiudo Chromium per rilanciarlo pulito"):
+            self.assertIn(marker,supervisor)
+        self.assertNotIn("provo comunque ad aprire Chromium",supervisor)
+        self.assertIn("Never open Chromium before the local backend answers",kiosk)
         self.assertIn("scripts/autostart.sh --manual",shortcuts)
         self.assertIn("mark_intentional_exit",server)
         self.assertIn("sync_autostart(enabled)",server)
